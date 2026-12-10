@@ -41,7 +41,7 @@
     const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
     const d=map[dir]; if(d && !(d.x===-snakeDir.x&&d.y===-snakeDir.y)) nextDir=d;
   }
-  $("snakeStart").addEventListener("click",()=>{clearInterval(snakeTimer);resetSnake();snakeRunning=true;snakePaused=false;snakeTimer=setInterval(snakeStep,115);drawSnake();});
+  $("snakeStart").addEventListener("click",()=>{clearInterval(snakeTimer);resetSnake();snakeRunning=true;snakePaused=false;$("snakePause").textContent="Pause";snakeTimer=setInterval(snakeStep,115);drawSnake();});
   $("snakePause").addEventListener("click",()=>{if(!snakeRunning)return;snakePaused=!snakePaused;$("snakePause").textContent=snakePaused?"Resume":"Pause";drawSnake();});
   document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>setSnakeDir(b.dataset.dir)));
   window.addEventListener("keydown",e=>{const map={ArrowUp:"up",w:"up",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"};if(map[e.key]&&$("game-snake").classList.contains("active")){e.preventDefault();setSnakeDir(map[e.key]);}});
@@ -80,19 +80,21 @@
   $("tttNew").addEventListener("click",newTtt);newTtt();
 
   // REACTION TEST
-  let reactionState="idle", reactionTimer=null, reactionStart=0, best=Number(localStorage.getItem("iig-reaction-best")||0);
+  const safeGet=(key,fallback="0")=>{try{return localStorage.getItem(key)??fallback;}catch(e){return fallback;}};
+  const safeSet=(key,value)=>{try{localStorage.setItem(key,String(value));}catch(e){}};
+  let reactionState="idle", reactionTimer=null, reactionStart=0, best=Number(safeGet("iig-reaction-best","0"))||0;
   function showBest(){$("reactionBest").textContent=best?best+" ms":"—";}showBest();
   $("reactionPad").addEventListener("click",()=>{
     if(reactionState==="idle"){reactionState="waiting";$("reactionPad").className="reaction-pad waiting";$("reactionPad").textContent="Wait for green…";$("reactionMessage").textContent="Don't click too early!";reactionTimer=setTimeout(()=>{reactionState="ready";reactionStart=performance.now();$("reactionPad").className="reaction-pad ready";$("reactionPad").textContent="TAP NOW!";},1200+Math.random()*2800);}
     else if(reactionState==="waiting"){clearTimeout(reactionTimer);reactionState="idle";$("reactionPad").className="reaction-pad";$("reactionPad").textContent="Too soon! Try again";$("reactionMessage").textContent="You clicked before it turned green.";}
-    else if(reactionState==="ready"){const ms=Math.round(performance.now()-reactionStart);reactionState="idle";$("reactionPad").className="reaction-pad";$("reactionPad").textContent=ms+" ms — try again";$("reactionMessage").textContent=ms+" milliseconds. "+(ms<250?"Super quick!":"Can you beat that?");if(!best||ms<best){best=ms;localStorage.setItem("iig-reaction-best",best);showBest();}}
+    else if(reactionState==="ready"){const ms=Math.round(performance.now()-reactionStart);reactionState="idle";$("reactionPad").className="reaction-pad";$("reactionPad").textContent=ms+" ms — try again";$("reactionMessage").textContent=ms+" milliseconds. "+(ms<250?"Super quick!":"Can you beat that?");if(!best||ms<best){best=ms;safeSet("iig-reaction-best",best);showBest();}}
   });
   $("reactionReset").addEventListener("click",()=>{clearTimeout(reactionTimer);reactionState="idle";$("reactionPad").className="reaction-pad";$("reactionPad").textContent="Tap to start";$("reactionMessage").textContent="Ready when you are.";});
 
   // CLICK RUSH
-  let clicks=0, clickSeconds=15, clickInterval=null, clickBest=Number(localStorage.getItem("iig-click-best")||0);
+  let clicks=0, clickSeconds=15, clickInterval=null, clickBest=Number(safeGet("iig-click-best","0"))||0;
   $("clickBest").textContent=clickBest;
-  function endClick(){clearInterval(clickInterval);clickInterval=null;$("clickTarget").disabled=true;$("clickTarget").textContent="TIME UP";$("clickMessage").textContent="You got "+clicks+" clicks! Press start to try again.";if(clicks>clickBest){clickBest=clicks;localStorage.setItem("iig-click-best",clickBest);$("clickBest").textContent=clickBest;}}
+  function endClick(){clearInterval(clickInterval);clickInterval=null;$("clickTarget").disabled=true;$("clickTarget").textContent="TIME UP";$("clickMessage").textContent="You got "+clicks+" clicks! Press start to try again.";if(clicks>clickBest){clickBest=clicks;safeSet("iig-click-best",clickBest);$("clickBest").textContent=clickBest;}}
   $("clickStart").addEventListener("click",()=>{clearInterval(clickInterval);clicks=0;clickSeconds=15;$("clickScore").textContent="0";$("clickTime").textContent="15";$("clickTarget").disabled=false;$("clickTarget").textContent="CLICK!";$("clickMessage").textContent="GO GO GO!";clickInterval=setInterval(()=>{clickSeconds--;$("clickTime").textContent=clickSeconds;if(clickSeconds<=0)endClick();},1000);});
   $("clickTarget").addEventListener("click",()=>{if(clickInterval){clicks++;$("clickScore").textContent=clicks;}});
 })();
