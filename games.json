@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Blox Fruits",
+    "game_id": "2753915549",
+    "category": "Adventure",
+    "description": "Explore islands, battle enemies, and master powerful fruits.",
+    "icon": "🍎"
+  },
+  {
+    "name": "Brookhaven RP",
+    "game_id": "4924922222",
+    "category": "Roleplay",
+    "description": "Live out stories, explore the town, and roleplay with friends.",
+    "icon": "🏡"
+  },
+  {
+    "name": "DOORS",
+    "game_id": "6516141723",
+    "category": "Horror",
+    "description": "Explore mysterious rooms and survive what waits behind each door.",
+    "icon": "🚪"
+  },
+  {
+    "name": "Murder Mystery 2",
+    "game_id": "142823291",
+    "category": "Action",
+    "description": "Find the murderer, protect the innocent, or outsmart everyone.",
+    "icon": "🔎"
+  },
+  {
+    "name": "Tower of Hell",
+    "game_id": "1962086868",
+    "category": "Obby",
+    "description": "Climb a challenging obstacle tower against the clock.",
+    "icon": "🗼"
+  },
+  {
+    "name": "Adopt Me!",
+    "game_id": "920587237",
+    "category": "Roleplay",
+    "description": "Adopt pets, decorate your home, and explore with friends.",
+    "icon": "🐾"
+  }
+]
