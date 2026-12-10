@@ -27,7 +27,7 @@ function start(id){
  soccer:["Penalty Pro","Use LEFT / RIGHT to aim, UP / DOWN for power, then SPACE or SHOOT. Beat the moving keeper."]
  }[id];
  $("customGameTitle").textContent=data[0];$("customGameHelp").textContent=data[1];
- $("customGameAction").textContent=id==="space"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":"BOOST";
+ $("customGameAction").textContent=id==="space"||id==="soccer"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":id==="zombie"?"FIRE":"BOOST";
  canvas.width=W;canvas.height=H;
  initGame();
  draw(); // Paint the first frame immediately so the game is visible before the animation loop ticks.
@@ -248,6 +248,7 @@ function drawHoops(){
 }
 canvas.addEventListener("pointerdown",e=>{if(game==="geometry"&&!ended){e.preventDefault();if(gameState.onGround){gameState.vy=-590;gameState.onGround=false;}}});
 $("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="tank"){const s=gameState;s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});}else if(game==="breakout"){gameState.ball.stuck=false;gameState.ball.vx=190;gameState.ball.vy=-220;}else if(game==="flappy"){gameState.vy=-330;gameState.started=true;}else if(game==="hoops")shootHoop();else if(game==="soccer"&&!gameState.ball){const s=gameState,v=s.power*760;s.ball={x:360,y:350,vx:Math.cos(s.angle)*v,vy:Math.sin(s.angle)*v,scored:false};s.shots++;}else if(game==="zombie"&&gameState.zombies.length){const s=gameState,z=s.zombies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b),a=Math.atan2(z.y-s.y,z.x-s.x);s.shots.push({x:s.x,y:s.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520});}else if(game==="geometry"&&gameState.onGround){gameState.vy=-590;gameState.onGround=false;}else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
+$("customGameAction").addEventListener("pointerdown",e=>{if(game==="drift"){e.preventDefault();keys.add(" ");}});
 $("customGameAction").addEventListener("pointerup",()=>keys.delete(" "));
 $("customGameAction").addEventListener("pointerleave",()=>keys.delete(" "));
 $("customGameRestart").addEventListener("click",()=>start(game));
