@@ -320,8 +320,7 @@ def send_chat():
     with db() as conn:
         other=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(name,)).fetchone()
         if not other: return jsonify({"error":"Player not found."}),404
-        low,high=sorted((uid,other["id"]))
-        f=conn.execute("SELECT status FROM friendships WHERE user_a=? AND user_b=?",(low,high)).fetchone()
+        f=conn.execute("SELECT status FROM friendships WHERE (user_a=? AND user_b=?) OR (user_a=? AND user_b=?)",(uid,other["id"],other["id"],uid)).fetchone()
         if not f or f["status"]!="accepted": return jsonify({"error":"Add and accept each other first."}),403
         conn.execute("INSERT INTO community_messages(sender_id,receiver_id,message) VALUES(?,?,?)",(uid,other["id"],msg))
     return jsonify({"ok":True})
