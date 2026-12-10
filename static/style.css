@@ -21,3 +21,7 @@
 .custom-category:hover,.custom-category.active{background:#351722;border-color:#a13c50;color:#fff}
 .custom-game-card[hidden]{display:none}
 .custom-category:focus-visible{outline:2px solid #ff7186;outline-offset:2px}
+
+/* Reliability fixes: keep the custom-game canvas visible and touch-friendly. */
+#customGameCanvas{display:block;min-height:220px;aspect-ratio:12/7;}
+.custom-game-modal[hidden],.game-modal[hidden]{display:none!important;}
