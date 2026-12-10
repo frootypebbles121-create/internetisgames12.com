@@ -77,6 +77,51 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   $('resetQuests').addEventListener('click',()=>{$('questStatus').textContent='Your daily quests refresh automatically tomorrow.'});
   drawQuests();
 
+
+  // Account-backed command center: profile, achievements, favorites, recent games and stats.
+  const avatar=$('profileAvatar'),banner=$('profileBanner');
+  const profileStats=read('iig12_stats',{sessions:0,minutes:0});
+  let favorites=read('iig12_favorites',[]);
+  let recent=read('iig12_recent',[]);
+  if(avatar){avatar.value=profile.avatar||'👾';avatar.addEventListener('change',()=>{profile.avatar=avatar.value;write('iig12_hub_profile',profile);});}
+  if(banner){banner.value=profile.banner||'#d93655';banner.addEventListener('input',()=>{profile.banner=banner.value;write('iig12_hub_profile',profile);document.querySelector('.profile-avatar').style.background=profile.banner+'33';});}
+  if(profile.banner&&document.querySelector('.profile-avatar'))document.querySelector('.profile-avatar').style.background=profile.banner+'33';
+  function renderAchievements(){
+    const xp=Number(profile.xp)||0, unlocked=['🏁 First steps'];
+    if(Number(localStorage.getItem('iig12_aim_best'))>0)unlocked.push('🎯 Sharpshooter');
+    if(xp>=400)unlocked.push('⭐ Level 5');
+    if(recent.length>=10)unlocked.push('🏆 Arcade legend');
+    $('achievementRow').innerHTML=['🏁 First steps','🎯 Sharpshooter','⭐ Level 5','🏆 Arcade legend'].map(x=>'<span class="'+(unlocked.includes(x)?'unlocked':'locked')+'">'+x+'</span>').join('');
+  }
+  const allGames=['Street Racer','Space Defender','Dungeon Run','Hoop Dreams','Neon Platformer','Brick Breaker','Tank Arena','Sky Hopper','Geometry Dash','Drift Circuit','Zombie Survival','Penalty Pro','Survivor Arena'];
+  function renderSavedGames(){
+    const make=(items,kind)=>items.length?items.map(name=>'<div class="saved-game"><span>'+name.replace(/[&<>"]/g,'')+'</span><button class="hub-button" data-'+kind+'="'+name.replace(/"/g,'')+'">'+(kind==='favorite'?'♥':'Play')+'</button></div>').join(''):'<p class="tool-feedback">Nothing here yet.</p>';
+    $('favoriteGames').innerHTML='<b>FAVORITES</b>'+make(favorites,'favorite');
+    $('recentGames').innerHTML='<b>RECENTLY PLAYED</b>'+make(recent,'recent');
+  }
+  $('favoriteGames').addEventListener('click',e=>{const b=e.target.closest('[data-favorite]');if(!b)return;favorites=favorites.filter(x=>x!==b.dataset.favorite);write('iig12_favorites',favorites);renderSavedGames();drawStats();});
+  $('recentGames').addEventListener('click',()=>{location.href='/arcade#custom-games';});
+  function drawStats(){$('statSessions').textContent=profileStats.sessions||0;$('statMinutes').textContent=profileStats.minutes||0;$('statFavorites').textContent=favorites.length;}
+  renderSavedGames();renderAchievements();drawStats();
+  $('refreshLeaderboard').addEventListener('click',loadLeaderboard);
+  async function loadLeaderboard(){
+    const list=$('leaderboardList');list.innerHTML='<li>Loading…</li>';
+    try{const res=await fetch('/api/leaderboard',{credentials:'same-origin'});if(!res.ok)throw Error();const data=await res.json();list.innerHTML=data.players.length?data.players.slice(0,10).map((p,i)=>'<li><span>'+(i+1)+'. '+String(p.avatar||'👾')+' '+String(p.username).replace(/[&<>"]/g,'')+'</span><b>LVL '+p.level+' · '+p.xp+' XP</b></li>').join(''):'<li>No players yet — earn XP to get on the board.</li>';}catch{list.innerHTML='<li>Leaderboard unavailable. Try again.</li>';}
+  }
+  loadLeaderboard();
+  const favoritePicker=document.createElement('div');favoritePicker.className='favorite-picker';
+  favoritePicker.innerHTML='<b>ADD A GAME TO FAVORITES</b><div>'+allGames.map(n=>'<button class="hub-button" type="button" data-add-favorite="'+n+'">＋ '+n+'</button>').join('')+'</div>';
+  $('favoriteGames').appendChild(favoritePicker);
+  favoritePicker.addEventListener('click',e=>{const b=e.target.closest('[data-add-favorite]');if(!b)return;const n=b.dataset.addFavorite;if(!favorites.includes(n))favorites.push(n);write('iig12_favorites',favorites);renderSavedGames();$('favoriteGames').appendChild(favoritePicker);drawStats();});
+  let musicCtx=null,musicNodes=[],musicOn=false,musicTimer=null;
+  function musicStop(){musicNodes.forEach(n=>{try{n.stop();}catch{}});musicNodes=[];clearInterval(musicTimer);musicOn=false;$('musicToggle').textContent='▶ Start music';$('musicStatus').textContent='Music paused.';}
+  function musicTick(){if(!musicCtx)return;const notes=[130.81,164.81,196,261.63],freq=notes[Math.floor(Math.random()*notes.length)],osc=musicCtx.createOscillator(),gain=musicCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,musicCtx.currentTime);gain.gain.linearRampToValueAtTime(Number($('musicVolume').value)/1000,musicCtx.currentTime+.2);gain.gain.exponentialRampToValueAtTime(.0001,musicCtx.currentTime+1.8);osc.connect(gain);gain.connect(musicCtx.destination);osc.start();osc.stop(musicCtx.currentTime+1.9);musicNodes.push(osc);musicNodes=musicNodes.slice(-8);}
+  $('musicToggle').addEventListener('click',()=>{if(musicOn){musicStop();return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('musicStatus').textContent='Audio unavailable in this browser.';return;}musicCtx=musicCtx||new AC();musicCtx.resume();musicOn=true;$('musicToggle').textContent='Ⅱ Pause music';$('musicStatus').textContent='Playing original ambient tones.';musicTick();musicTimer=setInterval(musicTick,650);});
+  $('musicVolume').addEventListener('input',()=>{if(musicOn){musicStop();$('musicToggle').click();}});
+  $('sessionStart').addEventListener('click',()=>{if(!sessionStarted){profileStats.sessions=(profileStats.sessions||0)+1;write('iig12_stats',profileStats);drawStats();}});
+  $('sessionPause').addEventListener('click',()=>{profileStats.minutes=Math.floor((Number(profileStats.minutes)||0)+Math.max(0,sessionElapsed)/60000);write('iig12_stats',profileStats);drawStats();});
+  window.addEventListener('iig12:played',e=>{const name=String(e.detail||'').slice(0,50);if(!name)return;recent=[name,...recent.filter(x=>x!==name)].slice(0,12);write('iig12_recent',recent);renderSavedGames();renderAchievements();});
+
   // Sync this browser's game/profile saves to the signed-in account.
   async function syncAccountSaves(){
     if(!window.fetch)return;
