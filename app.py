@@ -201,7 +201,10 @@ def leaderboard():
                 profile = {}
         except (TypeError, ValueError, json.JSONDecodeError):
             profile = {}
-        xp = max(0, min(10000000, int(profile.get("xp", 0) or 0)))
+        try:
+            xp = max(0, min(10000000, int(profile.get("xp", 0) or 0)))
+        except (TypeError, ValueError):
+            xp = 0
         rows.append({
             "username": str(profile.get("tag") or record["username"])[:20],
             "level": 1 + xp // 100,
