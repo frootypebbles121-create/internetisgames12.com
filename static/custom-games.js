@@ -61,6 +61,7 @@ function update(dt){
   const laneX=[245,360,475];
   if(keys.has("ArrowLeft")||keys.has("a"))s.x=Math.max(195,s.x-330*dt);
   if(keys.has("ArrowRight")||keys.has("d"))s.x=Math.min(525,s.x+330*dt);
+  if(keys.has("Shift"))s.speed=Math.min(540,s.speed+95*dt);
   s.spawn+=dt;s.coinSpawn+=dt;
   if(s.spawn>Math.max(.42,1.05-s.dist*.012)){s.spawn=0;s.traffic.push({x:laneX[Math.floor(Math.random()*3)],y:-70,w:48,h:78});}
   if(s.coinSpawn>1.1){s.coinSpawn=0;s.coins.push({x:laneX[Math.floor(Math.random()*3)],y:-25});}
@@ -88,10 +89,12 @@ function update(dt){
   let dx=0,dy=0;if(keys.has("ArrowLeft")||keys.has("a"))dx=-1;else if(keys.has("ArrowRight")||keys.has("d"))dx=1;else if(keys.has("ArrowUp")||keys.has("w"))dy=-1;else if(keys.has("ArrowDown")||keys.has("s"))dy=1;
   if(dx||dy)dungeonMove(dx,dy);
  }else if(game==="hoops"){
-  if(keys.has("ArrowUp"))s.angle=Math.max(-1.42,s.angle-.012);
-  if(keys.has("ArrowDown"))s.angle=Math.min(-.15,s.angle+.012);
-  if(keys.has("ArrowRight"))s.power=Math.min(1,s.power+.008);
-  if(keys.has("ArrowLeft"))s.power=Math.max(.35,s.power-.008);
+  if(keys.has("ArrowUp")||keys.has("w"))s.angle=Math.max(-1.42,s.angle-.012);
+  if(keys.has("ArrowDown")||keys.has("s"))s.angle=Math.min(-.15,s.angle+.012);
+  if(keys.has("ArrowRight")||keys.has("d"))s.power=Math.min(1,s.power+.008);
+  if(keys.has("ArrowLeft")||keys.has("a"))s.power=Math.max(.35,s.power-.008);
+  if((keys.has(" ")||keys.has("Enter"))&&!s.ball&&!s.keyShot){shootHoop();s.keyShot=true;}
+  if(!keys.has(" ")&&!keys.has("Enter"))s.keyShot=false;
   if(s.ball){const b=s.ball;b.vy+=620*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
    if(!b.scored&&b.vy>0&&b.x>s.hoopX-14&&b.x<s.hoopX+14&&b.y>s.hoopY-4&&b.y<s.hoopY+12){b.scored=true;s.made++;setScore(score+2);status("SWISH! "+s.made+" baskets from "+s.shots+" shots.");}
    if(b.y>H+40||b.x>W+40||b.x< -40){s.ball=null;s.wait=0;}
@@ -157,7 +160,7 @@ $("customGameClose").addEventListener("click",close);
 modal.addEventListener("click",e=>{if(e.target===modal)close();});
 document.querySelectorAll("[data-custom-game]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.customGame)));
 document.querySelectorAll("[data-custom-key]").forEach(b=>{const k=b.dataset.customKey;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(k);});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));});
-window.addEventListener("keydown",e=>{if(modal.hidden)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);});
+window.addEventListener("keydown",e=>{if(modal.hidden)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))e.preventDefault();keys.add(k);});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 function close(){stop();modal.hidden=true;document.body.style.overflow="";game=null;}
 })();
