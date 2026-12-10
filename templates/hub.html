@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gaming utilities and creative software built into internetisgames12.com.">
+  <title>Gamer Software Hub — internetisgames12.com</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261210-5">
+  <link rel="stylesheet" href="{{ url_for('static', filename='hub.css') }}?v=20261210-1">
+  <script src="{{ url_for('static', filename='hub.js') }}?v=20261210-1" defer></script>
+</head>
+<body class="arcade-page hub-page">
+  <header class="site-header">
+    <a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
+    <nav><a href="/">Home</a><a href="/arcade">Arcade</a></nav>
+    <a class="header-cta" href="/arcade">Back to games <span>↗</span></a>
+  </header>
+  <main class="hub-main">
+    <section class="hub-hero">
+      <div class="eyebrow"><span class="pulse"></span> GAMER COMMAND CENTER</div>
+      <h1>YOUR GAMING <em>TOOLKIT.</em></h1>
+      <p>Train your aim, track your gamer profile, build mini web projects, and keep your notes — all inside the site.</p>
+      <div class="hub-stats"><span><b>06</b> BUILT-IN TOOLS</span><span><b>0</b> DOWNLOADS NEEDED</span><span><b>100%</b> BROWSER BASED</span></div>
+    </section>
+
+    <section class="profile-panel">
+      <div class="profile-avatar">👾</div>
+      <div class="profile-fields"><label for="gamerTag">GAMER TAG</label><input id="gamerTag" maxlength="20" placeholder="Enter your gamer tag" autocomplete="nickname"><small>Your profile and XP are saved on this device.</small></div>
+      <div class="xp-panel"><span>PLAYER LEVEL</span><strong id="playerLevel">1</strong><div class="xp-track"><i id="xpBar"></i></div><small><b id="playerXp">0</b> / 100 XP</small></div>
+      <button class="hub-button" id="practiceXp">Claim practice XP</button>
+    </section>
+
+    <section class="hub-grid">
+      <article class="hub-card aim-card">
+        <div class="tool-kicker">01 / SKILL TRAINING</div><h2>🎯 Aim Trainer</h2><p>Hit 20 targets as quickly as possible. Your best time is saved locally.</p>
+        <div class="aim-arena" id="aimArena"><div class="aim-intro" id="aimIntro">Press start to train</div><button class="aim-target" id="aimTarget" aria-label="Hit target" hidden>＋</button></div>
+        <div class="tool-row"><button class="hub-button primary" id="aimStart">Start training</button><span class="tool-stat">HITS <b id="aimHits">0/20</b></span><span class="tool-stat">BEST <b id="aimBest">—</b></span></div>
+        <p class="tool-feedback" id="aimFeedback" aria-live="polite">Tap each target when it appears.</p>
+      </article>
+
+      <article class="hub-card">
+        <div class="tool-kicker">02 / GAMER UTILITY</div><h2>⚡ Reaction Lab</h2><p>Test how quickly you react when the panel turns green.</p>
+        <button class="reaction-lab" id="reactionLab">Tap to begin</button>
+        <div class="tool-row"><button class="hub-button" id="reactionBestReset">Reset best</button><span class="tool-stat">BEST <b id="reactionLabBest">—</b></span></div>
+        <p class="tool-feedback" id="reactionLabMessage" aria-live="polite">Wait for green. Don't jump the start.</p>
+      </article>
+
+      <article class="hub-card">
+        <div class="tool-kicker">03 / CREATIVE SOFTWARE</div><h2>💻 Mini Code Studio</h2><p>Experiment with HTML and CSS and preview your page safely.</p>
+        <label class="editor-label" for="htmlEditor">HTML</label><textarea class="code-editor" id="htmlEditor" spellcheck="false"><main class="card"><h1>Hello, gamer!</h1><p>I built this page.</p><button>Let's play</button></main></textarea>
+        <label class="editor-label" for="cssEditor">CSS</label><textarea class="code-editor css-editor" id="cssEditor" spellcheck="false">body { background: #101522; color: white; font-family: Arial; text-align: center; padding: 30px; }
+.card { border: 1px solid #ff405b; border-radius: 14px; padding: 25px; }
+button { background: #ff405b; color: white; border: 0; padding: 12px 20px; border-radius: 8px; }</textarea>
+        <div class="tool-row"><button class="hub-button primary" id="runPreview">Update preview</button><button class="hub-button" id="resetCode">Reset code</button></div>
+        <iframe class="code-preview" id="codePreview" title="Your HTML and CSS preview" sandbox></iframe>
+        <p class="tool-feedback">Preview runs in an isolated frame. It does not publish your code.</p>
+      </article>
+
+      <article class="hub-card">
+        <div class="tool-kicker">04 / EVERYDAY SOFTWARE</div><h2>🧮 Quick Calculator</h2><p>A simple calculator for quick math while gaming or building.</p>
+        <input class="calc-display" id="calcDisplay" inputmode="decimal" placeholder="Example: (120 + 30) / 2" aria-label="Math expression">
+        <div class="calc-keys" id="calcKeys"><button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="/">÷</button><button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="*">×</button><button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="-">−</button><button data-calc="0">0</button><button data-calc=".">.</button><button data-calc="clear">C</button><button data-calc="+">+</button></div>
+        <button class="hub-button primary calc-equals" id="calcEquals">Calculate</button><p class="tool-feedback" id="calcMessage" aria-live="polite">Only basic arithmetic is supported.</p>
+      </article>
+
+      <article class="hub-card">
+        <div class="tool-kicker">05 / PERSONAL WORKSPACE</div><h2>📝 Gamer Notes</h2><p>Save loadouts, game ideas, server plans, or reminders on this device.</p>
+        <textarea class="notes-editor" id="gamerNotes" placeholder="Write your notes here..."></textarea>
+        <div class="tool-row"><button class="hub-button primary" id="saveNotes">Save notes</button><span class="tool-feedback" id="notesStatus" aria-live="polite">Autosave is on.</span></div>
+      </article>
+
+      <article class="hub-card">
+        <div class="tool-kicker">06 / DESIGN SOFTWARE</div><h2>🎨 Color Lab</h2><p>Make a custom color palette for game designs, thumbnails, or websites.</p>
+        <div class="color-slots"><label><input type="color" value="#ff405b" id="colorOne"><span id="hexOne">#FF405B</span></label><label><input type="color" value="#171923" id="colorTwo"><span id="hexTwo">#171923</span></label><label><input type="color" value="#f5f5f7" id="colorThree"><span id="hexThree">#F5F5F7</span></label><label><input type="color" value="#7b61ff" id="colorFour"><span id="hexFour">#7B61FF</span></label></div>
+        <div class="palette-preview" id="palettePreview"><span>YOUR PALETTE</span></div>
+        <button class="hub-button primary" id="copyPalette">Copy palette colors</button><p class="tool-feedback" id="paletteStatus" aria-live="polite">Choose colors to customize your palette.</p>
+      </article>
+    </section>
+
+    <section class="hub-bottom"><div><div class="eyebrow">NEXT LEVEL</div><h2>Ready to <em>play?</em></h2><p>Jump back into the custom arcade and keep your streak going.</p></div><a class="hub-button primary" href="/arcade">Explore the arcade →</a></section>
+  </main>
+  <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Your games. Your tools. Your space.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
+</body>
+</html>
