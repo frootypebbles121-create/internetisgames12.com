@@ -134,3 +134,5 @@
 .mini-game h2{color:#fff;text-shadow:0 0 18px #ffffff12}
 .score-box{border-color:#3c465b;background:linear-gradient(145deg,#252d3d,#171c27)}
 @media(max-width:760px){.arcade-feature-strip{grid-template-columns:1fr}.arcade-feature{min-height:68px}.custom-game-art{min-width:96px}.surprise-game{width:100%;margin:0}}
+
+.blockblast-art{background:radial-gradient(circle at 50% 40%,#58e6ff,#263b83 68%,#10162c)!important}
