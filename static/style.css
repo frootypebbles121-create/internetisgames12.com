@@ -46,3 +46,11 @@
 .memory-card:hover,.mine-cell:hover,.whack-cell:hover{filter:brightness(1.2);transform:translateY(-2px);}
 .game-button,.modal-btn{box-shadow:0 5px 12px #0004;transition:transform .12s,filter .12s;}
 .game-button:hover,.modal-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}
+
+/* Analog joystick is hidden unless a supported mobile device is detected by the game script. */
+.mobile-joystick{display:none;touch-action:none;user-select:none;-webkit-user-select:none;align-items:center;flex-direction:column;gap:5px;order:2}
+.mobile-joystick:not([hidden]){display:flex}
+.joystick-ring{width:116px;height:116px;border-radius:50%;border:2px solid #68758d;background:radial-gradient(circle,#273246,#111722 72%);box-shadow:inset 0 5px 16px #0009,0 5px 18px #0007;display:grid;place-items:center;touch-action:none}
+.joystick-knob{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#ff7186,#a52f49);border:2px solid #ffc0ca;box-shadow:0 4px 12px #0009;pointer-events:none;will-change:transform}
+.mobile-joystick small{font:9px var(--mono);letter-spacing:1.5px;color:#aeb8ca}
+@media(max-width:650px){.custom-game-controls{gap:12px}.mobile-joystick{margin:4px auto}.custom-touch-pad{order:3}.custom-action{order:1}.custom-restart{order:4}}
