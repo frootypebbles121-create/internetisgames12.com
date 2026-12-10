@@ -55,7 +55,7 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   let sessionElapsed=0,sessionStarted=0,sessionInterval=null;
   function drawSession(){const total=sessionElapsed+(sessionStarted?Date.now()-sessionStarted:0);const s=Math.floor(total/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;$('sessionClock').textContent=[h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')}
   $('sessionStart').addEventListener('click',()=>{if(sessionStarted)return;sessionStarted=Date.now();profileStats.sessions=(profileStats.sessions||0)+1;write('iig12_stats',profileStats);if(typeof drawStats==='function')drawStats();sessionInterval=setInterval(drawSession,250);$('sessionStatus').textContent='Session running.'});
-  $('sessionPause').addEventListener('click',()=>{if(!sessionStarted)return;sessionElapsed+=Date.now()-sessionStarted;profileStats.minutes=Math.floor((Number(profileStats.minutes)||0)+(Date.now()-sessionStarted)/60000);write('iig12_stats',profileStats);if(typeof drawStats==='function')drawStats();sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Session paused.'});
+  $('sessionPause').addEventListener('click',()=>{if(!sessionStarted)return;sessionElapsed+=Date.now()-sessionStarted;profileStats.minutes=Math.floor((Number(profileStats.minutes)||0)+(Date.now()-sessionStarted)/60000);profileStats.minutes=Math.round(profileStats.minutes*10)/10;write('iig12_stats',profileStats);if(typeof drawStats==='function')drawStats();sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Session paused.'});
   $('sessionReset').addEventListener('click',()=>{sessionElapsed=0;sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Timer reset.'});
 
   // Browser-generated arcade tones
@@ -99,7 +99,7 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
     $('favoriteGames').innerHTML='<b>FAVORITES</b>'+make(favorites,'favorite');
     $('recentGames').innerHTML='<b>RECENTLY PLAYED</b>'+make(recent,'recent');
   }
-  $('favoriteGames').addEventListener('click',e=>{const b=e.target.closest('[data-favorite]');if(!b)return;favorites=favorites.filter(x=>x!==b.dataset.favorite);write('iig12_favorites',favorites);renderSavedGames();drawStats();});
+  $('favoriteGames').addEventListener('click',e=>{const b=e.target.closest('[data-favorite]');if(!b)return;favorites=favorites.filter(x=>x!==b.dataset.favorite);write('iig12_favorites',favorites);renderSavedGames();$('favoriteGames').appendChild(favoritePicker);drawStats();});
   $('recentGames').addEventListener('click',()=>{location.href='/arcade#custom-games';});
   function drawStats(){$('statSessions').textContent=profileStats.sessions||0;$('statMinutes').textContent=profileStats.minutes||0;$('statFavorites').textContent=favorites.length;}
   renderSavedGames();renderAchievements();drawStats();
