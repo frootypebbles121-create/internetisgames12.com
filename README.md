@@ -1,25 +1,16 @@
 # internetisgames12.com
 
-A Roblox game discovery website built with Flask. Game cards link to official Roblox experience pages; this site does not host Roblox gameplay or collect Roblox account credentials.
-
-## Run locally
-
-```bash
-pip install -r requirements.txt
-python app.py
-```
-
-Open http://127.0.0.1:5000.
+A Roblox experience discovery website built with Flask. Game cards link to official Roblox experience pages; this site does not host Roblox gameplay or collect Roblox account credentials.
 
 ## Deploy on Render
 
-This project includes `render.yaml` for Render Blueprint deployment. Push the project to a GitHub repository, then connect that repository in Render and create the service from the Blueprint. The service uses:
+1. Sign in to Render and choose **New → Blueprint**.
+2. Select the GitHub repository `frootypebbles121-create/internetisgames12.com`.
+3. Render reads `render.yaml` and creates the web service.
+4. When deployment finishes, open the Render-provided `.onrender.com` URL.
 
-- Build: `pip install -r requirements.txt`
-- Start: `gunicorn --bind 0.0.0.0:$PORT app:app`
-
-Render's free web services may sleep after 15 minutes without traffic and can take about a minute to wake. See https://render.com/docs/deploy-flask.
+The free web service may sleep after inactivity and take a little time to wake.
 
 ## Custom domain
 
-After deployment, add `internetisgames12.com` in the Render service's Settings → Custom Domains. Then copy the exact DNS records Render displays into the domain registrar's DNS settings and verify the domain. You must own/register the domain first. Render automatically provisions TLS after DNS verification.
+To use `internetisgames12.com`, you must own/register the domain. Add it under the Render service's **Settings → Custom Domains**, then add the exact DNS records Render provides at your domain registrar.
