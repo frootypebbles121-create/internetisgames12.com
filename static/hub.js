@@ -77,4 +77,41 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   $('resetQuests').addEventListener('click',()=>{$('questStatus').textContent='Your daily quests refresh automatically tomorrow.'});
   drawQuests();
 
+  // Sync this browser's game/profile saves to the signed-in account.
+  async function syncAccountSaves(){
+    if(!window.fetch)return;
+    try{
+      const response=await fetch('/api/saves',{credentials:'same-origin'});
+      if(response.status===401)return;
+      if(!response.ok)return;
+      const cloud=(await response.json()).saves||{};
+      const local={};
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(key&&(key.startsWith('iig12_')||key.startsWith('iig-')))local[key]=localStorage.getItem(key);
+      }
+      Object.entries(cloud).forEach(([key,value])=>{if(!(key in local))localStorage.setItem(key,value)});
+      const merged={...cloud,...local};
+      await fetch('/api/saves',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({saves:merged})});
+      $('notesStatus').textContent='Account sync is on.';
+    }catch(e){$('notesStatus').textContent='Saved on this device. Account sync unavailable.'}
+  }
+  const originalSetItem=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+    originalSetItem.call(this,key,value);
+    if(this===localStorage&&(String(key).startsWith('iig12_')||String(key).startsWith('iig-'))){
+      clearTimeout(window.iig12CloudSaveTimer);
+      window.iig12CloudSaveTimer=setTimeout(async()=>{
+        try{
+          const saves={};
+          for(let i=0;i<localStorage.length;i++){
+            const k=localStorage.key(i);
+            if(k&&(k.startsWith('iig12_')||k.startsWith('iig-')))saves[k]=localStorage.getItem(k);
+          }
+          await fetch('/api/saves',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({saves})});
+        }catch(e){}
+      },700);
+    }
+  };
+  syncAccountSaves();
 })();
