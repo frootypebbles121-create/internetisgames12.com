@@ -20,10 +20,11 @@ function start(id){
  platformer:["Neon Platformer","A/D or arrows to run. SPACE or UP to jump. Reach the portal."],
  breakout:["Brick Breaker","A/D or arrows to move the paddle. SPACE to launch the ball."],
  tank:["Tank Arena","WASD or arrows to move. SPACE to fire at enemy tanks."],
- flappy:["Sky Hopper","Press SPACE, UP, or W to flap through the pipe gaps."]
+ flappy:["Sky Hopper","Press SPACE, UP, or W to flap through the pipe gaps."],
+ geometry:["Geometry Dash","Press SPACE, UP, W, or JUMP to leap over spikes and blocks."]
  }[id];
  $("customGameTitle").textContent=data[0];$("customGameHelp").textContent=data[1];
- $("customGameAction").textContent=id==="space"?"FIRE":id==="hoops"?"SHOOT":"BOOST";
+ $("customGameAction").textContent=id==="space"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":"BOOST";
  initGame();last=performance.now();raf=requestAnimationFrame(loop);
 }
 function stop(){cancelAnimationFrame(raf);cleanupFns.forEach(f=>f());cleanupFns=[];keys.clear();}
@@ -58,6 +59,9 @@ function initGame(){
   gameState={x:360,y:350,dir:0,shots:[],enemies:[],spawn:0,fire:0,lives:3};status("Move around the arena and shoot enemy tanks.");
  }else if(game==="flappy"){
   gameState={y:205,vy:0,pipes:[],spawn:0,started:false,passed:0};status("Press SPACE or UP to start flapping.");
+ }else if(game==="geometry"){
+  gameState={y:330,vy:0,onGround:true,obstacles:[],spawn:0,speed:285,ground:365,rotation:0};
+  status("Jump over the red spikes and blocks. The speed increases as you survive.");
  }else if(game==="hoops"){
   gameState={angle:-Math.PI/3,power:0.72,ball:null,shots:0,made:0,wait:0,hoopX:555,hoopY:160};
   status("Tap SHOOT or the court. Arrow keys adjust angle and power.");
@@ -108,6 +112,15 @@ function update(dt){
   let dx=0,dy=0;if(keys.has("ArrowLeft")||keys.has("a"))dx=-1;if(keys.has("ArrowRight")||keys.has("d"))dx=1;if(keys.has("ArrowUp")||keys.has("w"))dy=-1;if(keys.has("ArrowDown")||keys.has("s"))dy=1;if(dx||dy){const len=Math.hypot(dx,dy);s.x=Math.max(25,Math.min(695,s.x+dx/len*190*dt));s.y=Math.max(35,Math.min(385,s.y+dy/len*190*dt));s.dir=Math.atan2(dy,dx);}s.fire-=dt;s.spawn+=dt;if((keys.has(" ")||keys.has("Enter"))&&s.fire<=0){s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});s.fire=.35;}if(s.spawn>1.4){s.spawn=0;s.enemies.push({x:40+Math.random()*640,y:30+Math.random()*100,hp:1});}s.shots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});for(let i=s.enemies.length-1;i>=0;i--){const e=s.enemies[i];if(Math.hypot(e.x-s.x,e.y-s.y)<27){s.enemies.splice(i,1);s.lives--;status("Tank hit! Lives: "+s.lives);if(s.lives<=0)finish("Arena lost.");continue;}for(let j=s.shots.length-1;j>=0;j--){if(Math.hypot(e.x-s.shots[j].x,e.y-s.shots[j].y)<22){s.enemies.splice(i,1);s.shots.splice(j,1);setScore(score+30);break;}}}s.shots=s.shots.filter(b=>b.x>0&&b.x<W&&b.y>0&&b.y<H);
  }else if(game==="flappy"){
   if((keys.has(" ")||keys.has("ArrowUp")||keys.has("w"))&&!s.flapLock){s.vy=-330;s.started=true;s.flapLock=true;}if(!keys.has(" ")&&!keys.has("ArrowUp")&&!keys.has("w"))s.flapLock=false;if(s.started){s.vy+=850*dt;s.y+=s.vy*dt;s.spawn+=dt;if(s.spawn>1.45){s.spawn=0;const gap=135,top=45+Math.random()*170;s.pipes.push({x:750,top,gap,passed:false});}s.pipes.forEach(p=>{p.x-=190*dt;if(!p.passed&&p.x+65<75){p.passed=true;setScore(score+1);}});s.pipes=s.pipes.filter(p=>p.x>-80);if(s.y<0||s.y>H||s.pipes.some(p=>75>p.x-18&&75<p.x+65&&(s.y<p.top||s.y>p.top+p.gap)))finish("You hit an obstacle.");}
+ }else if(game==="geometry"){
+  if((keys.has(" ")||keys.has("ArrowUp")||keys.has("w")||keys.has("j"))&&s.onGround){s.vy=-570;s.onGround=false;}
+  s.speed=Math.min(520,285+score*1.25);s.spawn+=dt;s.vy+=1450*dt;s.y+=s.vy*dt;s.rotation+=dt*5;
+  if(s.y>=330){s.y=330;s.vy=0;s.onGround=true;}
+  if(s.spawn>Math.max(.62,1.25-score/350)){s.spawn=0;const height=30+Math.random()*24;s.obstacles.push({x:W+30,w:height>45?38:30,h:height,type:Math.random()<.72?"spike":"block"});}
+  s.obstacles.forEach(o=>o.x-=s.speed*dt);s.obstacles=s.obstacles.filter(o=>o.x>-60);
+  for(const o of s.obstacles){const playerL=112,playerR=150,playerB=s.y+28,obstacleL=o.x,obstacleR=o.x+o.w,obstacleTop=s.ground-o.h;
+   if(playerR>obstacleL+4&&playerL<obstacleR-4&&playerB>obstacleTop+3){finish("Crashed!");break;}}
+  if(!ended)setScore(score+Math.floor(dt*10));
  }else if(game==="hoops"){
   if(keys.has("ArrowUp")||keys.has("w"))s.angle=Math.max(-1.42,s.angle-.012);
   if(keys.has("ArrowDown")||keys.has("s"))s.angle=Math.min(-.15,s.angle+.012);
@@ -136,7 +149,7 @@ function shootHoop(x,y){
  const v=power*650;s.ball={x:70,y:340,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,scored:false};s.shots++;status("Shot "+s.shots+" · Angle "+Math.round(-angle*180/Math.PI)+"° · Power "+Math.round(power*100)+"%");
 }
 function draw(){
- ctx.clearRect(0,0,W,H);if(game==="racer")drawRacer();if(game==="space")drawSpace();if(game==="dungeon")drawDungeon();if(game==="hoops")drawHoops();if(game==="platformer")drawPlatformer();if(game==="breakout")drawBreakout();if(game==="tank")drawTank();if(game==="flappy")drawFlappy();
+ ctx.clearRect(0,0,W,H);if(game==="racer")drawRacer();if(game==="space")drawSpace();if(game==="dungeon")drawDungeon();if(game==="hoops")drawHoops();if(game==="platformer")drawPlatformer();if(game==="breakout")drawBreakout();if(game==="tank")drawTank();if(game==="flappy")drawFlappy();if(game==="geometry")drawGeometry();
  if(ended){rect(0,0,W,H,"#05070bc9");text("GAME OVER",W/2,190,38);text("Score: "+score,W/2,232,20,colors.gold);text("Press RESTART to race again",W/2,270,14,colors.white);}
 }
 function drawRacer(){
@@ -168,6 +181,14 @@ function drawPlatformer(){const s=gameState;rect(0,0,W,H,"#101a32");for(let i=0;
 function drawBreakout(){const s=gameState;rect(0,0,W,H,"#101827");s.bricks.forEach((b,i)=>{if(b.alive)rounded(b.x,b.y,b.w,b.h,4,["#ff536c","#eaa84a","#46c99b","#5b9bed"][Math.floor(b.y/27)%4]);});rounded(s.paddle-48,365,96,12,6,"#f2f4ff");circle(s.ball.x,s.ball.y,9,"#ffd166");text("LIVES "+s.lives,18,28,13,"#fff","left");}
 function drawTank(){const s=gameState;rect(0,0,W,H,"#17251f");for(let x=20;x<W;x+=40)for(let y=20;y<H;y+=40){rect(x,y,2,2,"#344b3d");}s.shots.forEach(b=>circle(b.x,b.y,5,"#ffe08a"));s.enemies.forEach(e=>{rounded(e.x-17,e.y-14,34,28,5,"#e55262");rect(e.x-4,e.y-22,8,16,"#e55262");});ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.dir);rounded(-19,-15,38,30,5,"#4cc59a");rect(0,-4,25,8,"#b8f5db");ctx.restore();text("LIVES "+s.lives,18,28,13,"#fff","left");}
 function drawFlappy(){const s=gameState;rect(0,0,W,H,"#10223a");for(let i=0;i<7;i++)circle((i*131+frame*.4)%W,45+(i*61)%300,2,"#c9dcff");s.pipes.forEach(p=>{rect(p.x,0,65,p.top,"#35bd87");rect(p.x,p.top+p.gap,65,H-p.top-p.gap,"#35bd87");});circle(75,s.y,16,"#ffd166");circle(81,s.y-4,4,"#18202c");if(!s.started)text("PRESS SPACE TO FLY",W/2,200,23);text("SCORE "+score,18,28,13,"#fff","left");}
+function drawGeometry(){
+ const s=gameState;rect(0,0,W,H,"#101329");
+ for(let i=0;i<18;i++){const x=(i*79-frame*s.speed*.18)%W;circle((x+W)%W,55+(i*43)%235,2,"#59618f");}
+ rect(0,s.ground,W,H-s.ground,"#20243c");rect(0,s.ground,W,5,"#7e82bb");
+ s.obstacles.forEach(o=>{if(o.type==="spike"){ctx.fillStyle="#ff496b";ctx.beginPath();ctx.moveTo(o.x,s.ground);ctx.lineTo(o.x+o.w/2,s.ground-o.h);ctx.lineTo(o.x+o.w,s.ground);ctx.closePath();ctx.fill();}else{rounded(o.x,s.ground-o.h,o.w,o.h,3,"#ff496b");rect(o.x+6,s.ground-o.h+6,o.w-12,5,"#ff9bad");}});
+ ctx.save();ctx.translate(130,s.y);ctx.rotate(s.rotation);rect(-18,-18,36,36,"#49e3ed");rect(-10,-10,20,20,"#15203b");ctx.restore();
+ text("DISTANCE "+score+" m",20,28,13,"#fff","left");text("SPACE / UP TO JUMP",700,28,12,"#c8caff","right");
+}
 function drawHoops(){
  const s=gameState;rect(0,0,W,H,"#172536");rect(0,270,W,150,"#b47a4e");rect(0,270,W,5,"#f3d1a1");
  for(let x=30;x<W;x+=55)rect(x,272,2,148,"#d6a77c");
@@ -177,8 +198,9 @@ function drawHoops(){
  text("ANGLE "+Math.round(-s.angle*180/Math.PI)+"°",20,28,13,"#fff","left");text("POWER "+Math.round(s.power*100)+"%",700,28,13,"#fff","right");text("MADE "+s.made+" / "+s.shots,360,395,14,"#fff");
  if(!s.ball){ctx.strokeStyle="#fff9";ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(70,340);ctx.lineTo(70+Math.cos(s.angle)*s.power*210,340+Math.sin(s.angle)*s.power*210);ctx.stroke();ctx.setLineDash([]);}
 }
-$("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="tank"){const s=gameState;s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});}else if(game==="breakout"){gameState.ball.stuck=false;gameState.ball.vx=190;gameState.ball.vy=-220;}else if(game==="flappy"){gameState.vy=-330;gameState.started=true;}else if(game==="hoops")shootHoop();else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
+$("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="tank"){const s=gameState;s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});}else if(game==="breakout"){gameState.ball.stuck=false;gameState.ball.vx=190;gameState.ball.vy=-220;}else if(game==="flappy"){gameState.vy=-330;gameState.started=true;}else if(game==="hoops")shootHoop();else if(game==="geometry"&&gameState.onGround){keys.add(" ");gameState.vy=-570;gameState.onGround=false;}else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
 $("customGameAction").addEventListener("pointerup",()=>keys.delete(" "));
+$("customGameAction").addEventListener("pointerleave",()=>keys.delete(" "));
 $("customGameRestart").addEventListener("click",()=>start(game));
 $("customGameClose").addEventListener("click",close);
 modal.addEventListener("click",e=>{if(e.target===modal)close();});
