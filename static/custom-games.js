@@ -164,7 +164,7 @@ function update(dt){
  }else if(game==="survivor"){
   let dx=0,dy=0;if(keys.has("ArrowLeft")||keys.has("a"))dx--;if(keys.has("ArrowRight")||keys.has("d"))dx++;if(keys.has("ArrowUp")||keys.has("w"))dy--;if(keys.has("ArrowDown")||keys.has("s"))dy++;
   if(dx||dy){const len=Math.hypot(dx,dy);s.x=Math.max(18,Math.min(W-18,s.x+dx/len*s.moveSpeed*(s.dash>0?2.3:1)*dt));s.y=Math.max(18,Math.min(H-18,s.y+dy/len*s.moveSpeed*(s.dash>0?2.3:1)*dt));}
-  s.invuln=Math.max(0,s.invuln-dt);s.spawn+=dt;s.fire-=dt;
+  s.invuln=Math.max(0,s.invuln-dt);s.dash=Math.max(0,s.dash-dt);s.spawn+=dt;s.fire-=dt;
   if(s.spawn>Math.max(.34,1.05-s.level*.035)){s.spawn=0;const side=Math.floor(Math.random()*4);const x=side===0?-18:side===1?W+18:25+Math.random()*(W-50),y=side===2?-18:side===3?H+18:25+Math.random()*(H-50);s.enemies.push({x,y,hp:s.level>4?3:2,speed:36+Math.random()*20+s.level*2,r:13+(s.level>5?2:0)});}
   if(s.enemies.length&&s.fire<=0){const target=s.enemies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b);const a=Math.atan2(target.y-s.y,target.x-s.x);const tier=s.weaponTier;if(tier===1){[-.2,0,.2].forEach(off=>s.bullets.push({x:s.x,y:s.y,vx:Math.cos(a+off)*460,vy:Math.sin(a+off)*460,damage:s.damage,weapon:"scatter"}));}else{s.bullets.push({x:s.x,y:s.y,vx:Math.cos(a)*(tier===2?760:tier===3?330:480),vy:Math.sin(a)*(tier===2?760:tier===3?330:480),damage:s.damage+(tier===2?1:tier===3?2:0),weapon:tier===2?"laser":tier===3?"rocket":"pulse"});}s.fire=s.fireRate*(tier===1?1.25:tier===3?1.45:1);}
   s.enemies.forEach(z=>{const a=Math.atan2(s.y-z.y,s.x-z.x);z.x+=Math.cos(a)*z.speed*dt;z.y+=Math.sin(a)*z.speed*dt;});
