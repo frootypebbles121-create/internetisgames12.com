@@ -57,6 +57,11 @@
       </section>
     </div>
     <p class="arcade-footnote">These mini-games are built into this website and run in your browser.</p>
+    <section class="arcade-feature-strip" aria-label="Arcade features">
+      <div class="arcade-feature"><span class="arcade-feature-icon">⚡</span><div><b>ARCADE BOOST</b><small>Fast-loading games with mobile-friendly controls.</small></div></div>
+      <div class="arcade-feature"><span class="arcade-feature-icon">🏆</span><div><b>CHASE YOUR BEST</b><small>Beat your personal records and improve your skills.</small></div></div>
+      <div class="arcade-feature"><span class="arcade-feature-icon">🎮</span><div><b>13 ORIGINAL GAMES</b><small>Racing, action, sports, puzzles, and more.</small></div></div>
+    </section>
     <section class="custom-games" id="custom-games">
       <div class="custom-games-heading"><div><div class="eyebrow">ORIGINAL ARCADE EXPERIENCES</div><h2>BUILT TO <em>PLAY.</em></h2><p>13 original custom-built games. Each game has its own gameplay and controls.</p></div><span class="custom-games-tag">13 BUILT-IN GAMES</span></div>
       <div class="custom-category-bar" id="customGameCategories" aria-label="Filter games by category"><button class="custom-category active" data-custom-filter="all">All games</button><button class="custom-category" data-custom-filter="Action">Action</button><button class="custom-category" data-custom-filter="Adventure">Adventure</button><button class="custom-category" data-custom-filter="Sports">Sports</button><button class="custom-category" data-custom-filter="Puzzle">Puzzle</button><button class="custom-category" data-custom-filter="Skill">Skill</button><button class="custom-category" data-custom-filter="Racing">Racing</button><button class="custom-category" data-custom-filter="Shooter">Shooter</button></div><div class="custom-game-grid">
@@ -88,5 +93,21 @@
   <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Made for fun. Keep playing.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
   <script src="{{ url_for('static', filename='game-library.js') }}?v=20261210-5" defer></script>
   <script src="{{ url_for('static', filename='custom-games.js') }}?v=20261210-7" defer></script>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  const surprise=document.createElement("button");
+  surprise.type="button";surprise.className="surprise-game";
+  surprise.textContent="🎲 SURPRISE ME";
+  surprise.setAttribute("aria-label","Launch a random built-in game");
+  const heading=document.querySelector(".custom-games-heading");
+  if(heading) heading.appendChild(surprise);
+  surprise.addEventListener("click",function(){
+    const visible=Array.from(document.querySelectorAll(".custom-game-card:not([hidden])"));
+    if(!visible.length)return;
+    visible[Math.floor(Math.random()*visible.length)].click();
+  });
+});
+</script>
 </body>
 </html>
