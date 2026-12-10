@@ -27,7 +27,7 @@ function start(id){
  soccer:["Penalty Pro","Use LEFT / RIGHT to aim, UP / DOWN for power, then SPACE or SHOOT. Beat the moving keeper."], survivor:["Survivor Arena","Move with WASD / arrow keys. Your hero automatically fires at nearby monsters. Collect XP gems, level up, and survive as long as you can."]
  }[id];
  $("customGameTitle").textContent=data[0];$("customGameHelp").textContent=data[1];
- $("customGameAction").textContent=id==="space"||id==="soccer"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":id==="zombie"?"AUTO FIRE":id==="survivor"?"DASH":"BOOST";
+ $("customGameAction").textContent=id==="space"||id==="soccer"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":id==="zombie"?"QUICK SHOT":id==="survivor"?"DASH":"BOOST";
  canvas.width=W;canvas.height=H;
  initGame();
  draw(); // Paint the first frame immediately so the game is visible before the animation loop ticks.
@@ -75,7 +75,7 @@ function initGame(){
  }else if(game==="zombie"){
   gameState={x:360,y:210,angle:0,zombies:[],shots:[],spawn:0,fire:0,lives:5,wave:1,invuln:0};status("Survive the zombie waves. Your weapon targets the closest enemy.");
  }else if(game==="survivor"){
-  gameState={x:360,y:210,hp:100,maxHp:100,enemies:[],bullets:[],gems:[],spawn:0,fire:0,invuln:0,level:1,xp:0,nextXp:8,damage:1,fireRate:.48,moveSpeed:220,kills:0};status("Auto-fire is ON. Move to dodge, collect glowing XP gems, and level up.");
+  gameState={x:360,y:210,hp:100,maxHp:100,enemies:[],bullets:[],gems:[],spawn:0,fire:0,invuln:0,level:1,xp:0,nextXp:8,damage:1,fireRate:.48,moveSpeed:220,dash:0,kills:0};status("Auto-fire is ON. Move to dodge, collect glowing XP gems, and level up.");
  }else if(game==="soccer"){
   gameState={angle:-Math.PI/2,power:.72,ball:null,keeperX:360,keeperDir:1,shots:0,saves:0,goalX:360};status("Aim for the corners. The keeper moves across the goal.");
  }else if(game==="hoops"){
@@ -153,7 +153,7 @@ function update(dt){
   if(s.x<95||s.x>625||s.y<48||s.y>372){s.x=Math.max(95,Math.min(625,s.x));s.y=Math.max(48,Math.min(372,s.y));s.speed*=.65;}
  }else if(game==="zombie"){
   let dx=0,dy=0;if(keys.has("ArrowLeft")||keys.has("a"))dx--;if(keys.has("ArrowRight")||keys.has("d"))dx++;if(keys.has("ArrowUp")||keys.has("w"))dy--;if(keys.has("ArrowDown")||keys.has("s"))dy++;if(dx||dy){const len=Math.hypot(dx,dy);s.x=Math.max(22,Math.min(698,s.x+dx/len*235*dt));s.y=Math.max(22,Math.min(398,s.y+dy/len*235*dt));}
-  s.invuln=Math.max(0,s.invuln-dt);s.spawn+=dt;s.fire-=dt;s.wave=1+Math.floor(score/180);
+  s.invuln=Math.max(0,s.invuln-dt);s.dash=Math.max(0,s.dash-dt);s.spawn+=dt;s.fire-=dt;s.wave=1+Math.floor(score/180);
   if(s.spawn>Math.max(.38,1.15-s.wave*.07)){s.spawn=0;const side=Math.floor(Math.random()*4);s.zombies.push({x:side===0?-15:side===1?735:40+Math.random()*640,y:side===2?-15:side===3?435:30+Math.random()*360,hp:2,speed:30+Math.random()*16+s.wave*2});}
   if(s.fire<=0&&s.zombies.length){let target=s.zombies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b);const a=Math.atan2(target.y-s.y,target.x-s.x);s.shots.push({x:s.x,y:s.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520});s.fire=.22;}
   s.zombies.forEach(z=>{const a=Math.atan2(s.y-z.y,s.x-z.x);z.x+=Math.cos(a)*z.speed*dt;z.y+=Math.sin(a)*z.speed*dt;});s.shots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});
@@ -163,7 +163,7 @@ function update(dt){
   s.shots=s.shots.filter(b=>b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
  }else if(game==="survivor"){
   let dx=0,dy=0;if(keys.has("ArrowLeft")||keys.has("a"))dx--;if(keys.has("ArrowRight")||keys.has("d"))dx++;if(keys.has("ArrowUp")||keys.has("w"))dy--;if(keys.has("ArrowDown")||keys.has("s"))dy++;
-  if(dx||dy){const len=Math.hypot(dx,dy);s.x=Math.max(18,Math.min(W-18,s.x+dx/len*s.moveSpeed*dt));s.y=Math.max(18,Math.min(H-18,s.y+dy/len*s.moveSpeed*dt));}
+  if(dx||dy){const len=Math.hypot(dx,dy);s.x=Math.max(18,Math.min(W-18,s.x+dx/len*s.moveSpeed*(s.dash>0?2.3:1)*dt));s.y=Math.max(18,Math.min(H-18,s.y+dy/len*s.moveSpeed*(s.dash>0?2.3:1)*dt));}
   s.invuln=Math.max(0,s.invuln-dt);s.spawn+=dt;s.fire-=dt;
   if(s.spawn>Math.max(.34,1.05-s.level*.035)){s.spawn=0;const side=Math.floor(Math.random()*4);const x=side===0?-18:side===1?W+18:25+Math.random()*(W-50),y=side===2?-18:side===3?H+18:25+Math.random()*(H-50);s.enemies.push({x,y,hp:s.level>4?3:2,speed:36+Math.random()*20+s.level*2,r:13+(s.level>5?2:0)});}
   if(s.enemies.length&&s.fire<=0){const target=s.enemies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b);const a=Math.atan2(target.y-s.y,target.x-s.x);s.bullets.push({x:s.x,y:s.y,vx:Math.cos(a)*480,vy:Math.sin(a)*480,damage:s.damage});s.fire=s.fireRate;}
@@ -263,7 +263,7 @@ function drawHoops(){
  if(!s.ball){ctx.strokeStyle="#fff9";ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(70,340);ctx.lineTo(70+Math.cos(s.angle)*s.power*210,340+Math.sin(s.angle)*s.power*210);ctx.stroke();ctx.setLineDash([]);}
 }
 canvas.addEventListener("pointerdown",e=>{if(game==="geometry"&&!ended){e.preventDefault();if(gameState.onGround){gameState.vy=-590;gameState.onGround=false;}}});
-$("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="tank"){const s=gameState;s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});}else if(game==="breakout"){gameState.ball.stuck=false;gameState.ball.vx=190;gameState.ball.vy=-220;}else if(game==="flappy"){gameState.vy=-330;gameState.started=true;}else if(game==="hoops")shootHoop();else if(game==="soccer"&&!gameState.ball){const s=gameState,v=s.power*760;s.ball={x:360,y:350,vx:Math.cos(s.angle)*v,vy:Math.sin(s.angle)*v,scored:false};s.shots++;}else if(game==="zombie"&&gameState.zombies.length){const s=gameState,z=s.zombies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b),a=Math.atan2(z.y-s.y,z.x-s.x);s.shots.push({x:s.x,y:s.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520});}else if(game==="geometry"&&gameState.onGround){gameState.vy=-590;gameState.onGround=false;}else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
+$("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="tank"){const s=gameState;s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});}else if(game==="breakout"){gameState.ball.stuck=false;gameState.ball.vx=190;gameState.ball.vy=-220;}else if(game==="flappy"){gameState.vy=-330;gameState.started=true;}else if(game==="hoops")shootHoop();else if(game==="soccer"&&!gameState.ball){const s=gameState,v=s.power*760;s.ball={x:360,y:350,vx:Math.cos(s.angle)*v,vy:Math.sin(s.angle)*v,scored:false};s.shots++;}else if(game==="zombie"&&gameState.zombies.length){const s=gameState,z=s.zombies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b),a=Math.atan2(z.y-s.y,z.x-s.x);s.shots.push({x:s.x,y:s.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520});}else if(game==="geometry"&&gameState.onGround){gameState.vy=-590;gameState.onGround=false;}else if(game==="survivor"){gameState.dash=.45;status("DASH!");}else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
 $("customGameAction").addEventListener("pointerdown",e=>{if(game==="drift"){e.preventDefault();keys.add(" ");}});
 $("customGameAction").addEventListener("pointerup",()=>keys.delete(" "));
 $("customGameAction").addEventListener("pointerleave",()=>keys.delete(" "));
