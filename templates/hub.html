@@ -20,7 +20,7 @@
       <div class="eyebrow"><span class="pulse"></span> GAMER COMMAND CENTER</div>
       <h1>YOUR GAMING <em>TOOLKIT.</em></h1>
       <p>Train your aim, track your gamer profile, build mini web projects, and keep your notes — all inside the site.</p>
-      <div class="hub-stats"><span><b>06</b> BUILT-IN TOOLS</span><span><b>0</b> DOWNLOADS NEEDED</span><span><b>100%</b> BROWSER BASED</span></div>
+      <div class="hub-stats"><span><b>11</b> BUILT-IN TOOLS</span><span><b>0</b> DOWNLOADS NEEDED</span><span><b>100%</b> BROWSER BASED</span></div>
     </section>
 
     <section class="profile-panel">
@@ -75,6 +75,15 @@ button { background: #ff405b; color: white; border: 0; padding: 12px 20px; borde
         <div class="palette-preview" id="palettePreview"><span>YOUR PALETTE</span></div>
         <button class="hub-button primary" id="copyPalette">Copy palette colors</button><p class="tool-feedback" id="paletteStatus" aria-live="polite">Choose colors to customize your palette.</p>
       </article>
+    </section>
+
+    <section class="hub-extra-heading"><div class="eyebrow">MORE WAYS TO PLAY</div><h2>EXTRA <em>FEATURES</em></h2></section>
+    <section class="hub-grid extra-grid">
+      <article class="hub-card"><div class="tool-kicker">07 / DISCOVER</div><h2>🎲 Random Game Picker</h2><p>Can't decide what to play? Let the arcade choose for you.</p><div class="picker-result" id="pickerResult">YOUR NEXT GAME?</div><div class="tool-row"><button class="hub-button primary" id="pickGame">Pick a game</button><a class="hub-button" href="/arcade">Open arcade →</a></div></article>
+      <article class="hub-card"><div class="tool-kicker">08 / SESSION TRACKER</div><h2>⏱️ Gaming Session Timer</h2><p>Track a play session with a simple timer.</p><div class="session-clock" id="sessionClock">00:00:00</div><div class="tool-row"><button class="hub-button primary" id="sessionStart">Start</button><button class="hub-button" id="sessionPause">Pause</button><button class="hub-button" id="sessionReset">Reset</button></div><p class="tool-feedback" id="sessionStatus" aria-live="polite">Ready when you are.</p></article>
+      <article class="hub-card"><div class="tool-kicker">09 / SOUND EFFECTS</div><h2>🔊 Mini Soundboard</h2><p>Tap a button to play a little synthesized arcade sound.</p><div class="soundboard"><button class="hub-button" data-tone="coin">🪙 Coin</button><button class="hub-button" data-tone="laser">🚀 Laser</button><button class="hub-button" data-tone="power">⚡ Power-up</button><button class="hub-button" data-tone="win">🏆 Victory</button></div><p class="tool-feedback" id="soundStatus" aria-live="polite">Sound is generated in your browser.</p></article>
+      <article class="hub-card"><div class="tool-kicker">10 / CROSSHAIR DESIGNER</div><h2>✛ Crosshair Lab</h2><p>Customize a simple crosshair preview for your setup.</p><div class="crosshair-stage" id="crosshairStage"><span id="crosshairPreview">+</span></div><div class="crosshair-controls"><label>Size <input id="crosshairSize" type="range" min="12" max="64" value="30"></label><label>Thickness <input id="crosshairThickness" type="range" min="1" max="8" value="3"></label><label>Color <input id="crosshairColor" type="color" value="#ff405b"></label></div><button class="hub-button primary" id="copyCrosshair">Copy crosshair settings</button><p class="tool-feedback" id="crosshairStatus" aria-live="polite">Preview only — does not change game settings.</p></article>
+      <article class="hub-card quest-card"><div class="tool-kicker">11 / DAILY CHALLENGE</div><h2>📋 Gamer Quest Board</h2><p>Complete these little goals and earn XP once per day on this device.</p><div class="quest-list"><label><input type="checkbox" data-quest="arcade"> Play one arcade game</label><label><input type="checkbox" data-quest="aim"> Complete an aim-training run</label><label><input type="checkbox" data-quest="create"> Build something in Code Studio</label></div><div class="tool-row"><span class="tool-stat">QUEST XP <b id="questXp">0 / 30</b></span><button class="hub-button" id="resetQuests">Refresh quests</button></div><p class="tool-feedback" id="questStatus" aria-live="polite">Quests reset each day.</p></article>
     </section>
 
     <section class="hub-bottom"><div><div class="eyebrow">NEXT LEVEL</div><h2>Ready to <em>play?</em></h2><p>Jump back into the custom arcade and keep your streak going.</p></div><a class="hub-button primary" href="/arcade">Explore the arcade →</a></section>
