@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play free mini-games directly on internetisgames12.com.">
+  <title>Built-in Arcade — internetisgames12.com</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='arcade.js') }}" defer></script>
+</head>
+<body class="arcade-page">
+  <header class="site-header">
+    <a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
+    <nav><a href="/">Home</a><a href="/#games">Roblox games</a></nav>
+    <a class="header-cta" href="/">Back to home <span>↗</span></a>
+  </header>
+  <main class="arcade-main">
+    <div class="arcade-heading"><div class="eyebrow"><span class="pulse"></span> THE BUILT-IN ARCADE</div><h1>CHOOSE YOUR <em>GAME.</em></h1><p>Five mini-games. No downloads. Play right here.</p></div>
+    <div class="arcade-layout">
+      <aside class="arcade-menu" aria-label="Choose a game">
+        <button class="arcade-choice active" data-game="snake"><span>🐍</span><b>Snake</b><small>Classic arcade</small></button>
+        <button class="arcade-choice" data-game="2048"><span>🔢</span><b>2048</b><small>Number puzzle</small></button>
+        <button class="arcade-choice" data-game="tictactoe"><span>⭕</span><b>Tic-Tac-Toe</b><small>Play vs computer</small></button>
+        <button class="arcade-choice" data-game="reaction"><span>⚡</span><b>Reaction Test</b><small>Test your speed</small></button>
+        <button class="arcade-choice" data-game="clicker"><span>👆</span><b>Click Rush</b><small>15-second challenge</small></button>
+      </aside>
+      <section class="arcade-stage">
+        <section class="mini-game active" id="game-snake">
+          <div class="mini-top"><div><div class="eyebrow">01 / CLASSIC</div><h2>Snake</h2><p>Eat the dots. Don't hit the wall or yourself.</p></div><div class="score-box">SCORE <strong id="snakeScore">0</strong></div></div>
+          <canvas id="snakeCanvas" width="400" height="400" aria-label="Snake game board"></canvas>
+          <div class="game-actions"><button class="game-button primary" id="snakeStart">Start game</button><button class="game-button" id="snakePause">Pause</button></div>
+          <div class="touch-pad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div>
+          <p class="controls-hint">Use arrow keys or WASD. On phones, use the direction buttons.</p>
+        </section>
+        <section class="mini-game" id="game-2048">
+          <div class="mini-top"><div><div class="eyebrow">02 / PUZZLE</div><h2>2048</h2><p>Combine matching tiles to reach 2048.</p></div><div class="score-box">SCORE <strong id="tileScore">0</strong></div></div>
+          <div class="tile-board" id="tileBoard" aria-label="2048 game board"></div>
+          <div class="game-actions"><button class="game-button primary" id="tileNew">New game</button><span class="game-message" id="tileMessage">Use arrow keys or swipe.</span></div>
+        </section>
+        <section class="mini-game" id="game-tictactoe">
+          <div class="mini-top"><div><div class="eyebrow">03 / HEAD TO HEAD</div><h2>Tic-Tac-Toe</h2><p>You're X. Try to beat the computer's O.</p></div><div class="score-box">MODE <strong>VS CPU</strong></div></div>
+          <div class="ttt-board" id="tttBoard"></div>
+          <div class="game-actions"><button class="game-button primary" id="tttNew">Play again</button><span class="game-message" id="tttMessage">Your turn — you're X.</span></div>
+        </section>
+        <section class="mini-game" id="game-reaction">
+          <div class="mini-top"><div><div class="eyebrow">04 / SPEED TEST</div><h2>Reaction Test</h2><p>Wait for green, then tap as fast as you can.</p></div><div class="score-box">BEST <strong id="reactionBest">—</strong></div></div>
+          <button class="reaction-pad" id="reactionPad">Tap to start</button>
+          <div class="game-actions"><button class="game-button" id="reactionReset">Reset</button><span class="game-message" id="reactionMessage">Your best time is saved on this device.</span></div>
+        </section>
+        <section class="mini-game" id="game-clicker">
+          <div class="mini-top"><div><div class="eyebrow">05 / QUICK CHALLENGE</div><h2>Click Rush</h2><p>How many clicks can you get in 15 seconds?</p></div><div class="score-box">TIME <strong id="clickTime">15</strong></div></div>
+          <div class="clicker-stats"><div><small>YOUR SCORE</small><strong id="clickScore">0</strong></div><div><small>BEST</small><strong id="clickBest">0</strong></div></div>
+          <button class="click-target" id="clickTarget" disabled>START</button>
+          <div class="game-actions"><button class="game-button primary" id="clickStart">Start 15 seconds</button><span class="game-message" id="clickMessage">Tap the big button as fast as possible.</span></div>
+        </section>
+      </section>
+    </div>
+    <p class="arcade-footnote">These mini-games are built into this website and run in your browser.</p>
+  </main>
+  <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Made for fun. Keep playing.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
+</body>
+</html>
