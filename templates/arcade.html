@@ -56,7 +56,14 @@
       </section>
     </div>
     <p class="arcade-footnote">These mini-games are built into this website and run in your browser.</p>
-  </main>
+    <section class="game-explorer" id="all-games">
+    <div class="explorer-head"><div><div class="eyebrow">THE BIG GAME LIBRARY</div><h2>200 <em>playable challenges.</em></h2><p>Ten original game styles, twenty challenge modes each. Play right here in your browser.</p></div><div class="explorer-count"><strong id="gameCount">200</strong><span>CHALLENGES<br>READY</span></div></div>
+    <div class="explorer-tools"><label class="library-search">⌕ <input id="librarySearch" type="search" placeholder="Find a game..." autocomplete="off"></label><div class="library-categories" id="libraryCategories"><button class="library-filter active" data-filter="all">All</button><button class="library-filter" data-filter="Puzzle">Puzzle</button><button class="library-filter" data-filter="Brain">Brain</button><button class="library-filter" data-filter="Action">Action</button><button class="library-filter" data-filter="Skill">Skill</button></div></div>
+    <div class="library-grid" id="gameCatalog"></div><p class="library-empty" id="libraryEmpty" hidden>No games match that search.</p>
+  </section>
+  <div class="game-modal" id="gameModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalGameTitle"><div class="game-modal-card"><button class="modal-close" id="modalClose" aria-label="Close game">×</button><div id="modalGameContent"></div></div></div>
+</main>
   <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Made for fun. Keep playing.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
+  <script src="{{ url_for("static", filename="game-library.js") }}" defer></script>
 </body>
 </html>
