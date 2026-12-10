@@ -83,9 +83,9 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   const profileStats=read('iig12_stats',{sessions:0,minutes:0});
   let favorites=read('iig12_favorites',[]);
   let recent=read('iig12_recent',[]);
-  if(avatar){avatar.value=profile.avatar||'👾';avatar.addEventListener('change',()=>{profile.avatar=avatar.value;write('iig12_hub_profile',profile);});}
+  if(avatar){avatar.value=profile.avatar||'👾';avatar.addEventListener('change',()=>{profile.avatar=avatar.value;document.querySelector('.profile-avatar').textContent=avatar.value;write('iig12_hub_profile',profile);});}
   if(banner){banner.value=profile.banner||'#d93655';banner.addEventListener('input',()=>{profile.banner=banner.value;write('iig12_hub_profile',profile);document.querySelector('.profile-avatar').style.background=profile.banner+'33';});}
-  if(profile.banner&&document.querySelector('.profile-avatar'))document.querySelector('.profile-avatar').style.background=profile.banner+'33';
+  if(profile.avatar&&document.querySelector('.profile-avatar'))document.querySelector('.profile-avatar').textContent=profile.avatar;if(profile.banner&&document.querySelector('.profile-avatar'))document.querySelector('.profile-avatar').style.background=profile.banner+'33';
   function renderAchievements(){
     const xp=Number(profile.xp)||0, unlocked=['🏁 First steps'];
     if(Number(localStorage.getItem('iig12_aim_best'))>0)unlocked.push('🎯 Sharpshooter');
