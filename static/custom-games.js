@@ -150,7 +150,7 @@ function drawHoops(){
  text("ANGLE "+Math.round(-s.angle*180/Math.PI)+"°",20,28,13,"#fff","left");text("POWER "+Math.round(s.power*100)+"%",700,28,13,"#fff","right");text("MADE "+s.made+" / "+s.shots,360,395,14,"#fff");
  if(!s.ball){ctx.strokeStyle="#fff9";ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(70,340);ctx.lineTo(70+Math.cos(s.angle)*s.power*210,340+Math.sin(s.angle)*s.power*210);ctx.stroke();ctx.setLineDash([]);}
 }
-$("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space")keys.add(" ");else if(game==="hoops")shootHoop();else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
+$("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="hoops")shootHoop();else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
 $("customGameAction").addEventListener("pointerup",()=>keys.delete(" "));
 $("customGameRestart").addEventListener("click",()=>start(game));
 $("customGameClose").addEventListener("click",close);
