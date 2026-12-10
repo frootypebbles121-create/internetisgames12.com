@@ -25,10 +25,14 @@ function start(id){
  }[id];
  $("customGameTitle").textContent=data[0];$("customGameHelp").textContent=data[1];
  $("customGameAction").textContent=id==="space"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":"BOOST";
- initGame();last=performance.now();raf=requestAnimationFrame(loop);
+ canvas.width=W;canvas.height=H;
+ initGame();
+ draw(); // Paint the first frame immediately so the game is visible before the animation loop ticks.
+ last=performance.now();
+ raf=requestAnimationFrame(loop);
 }
 function stop(){cancelAnimationFrame(raf);cleanupFns.forEach(f=>f());cleanupFns=[];keys.clear();}
-function finish(message){ended=true;if(game==="geometry"){try{const best=Number(localStorage.getItem("iig12_geometry_best")||0);if(score>best)localStorage.setItem("iig12_geometry_best",String(score));}catch(e){}}status(message+" Final score: "+score+". Press Restart to play again.");}
+function finish(message){ended=true;if(game==="geometry"){try{const best=Number(localStorage.getItem("iig12_geometry_best")||0);if(score>best){localStorage.setItem("iig12_geometry_best",String(score));gameState.best=score;}}catch(e){}}status(message+" Final score: "+score+". Press Restart to play again.");}
 function loop(now){if(!game||modal.hidden)return;const dt=Math.min(.04,(now-last)/1000);last=now;frame++;update(dt);draw();raf=requestAnimationFrame(loop);}
 function initGame(){
  if(game==="racer"){
@@ -215,6 +219,8 @@ document.querySelectorAll("[data-custom-game]").forEach(b=>b.addEventListener("c
 document.querySelectorAll("[data-custom-key]").forEach(b=>{const k=b.dataset.customKey;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(k);});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));});
 window.addEventListener("keydown",e=>{if(modal.hidden)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))e.preventDefault();keys.add(k);});
 window.addEventListener("keyup",e=>keys.delete(e.key));
+window.addEventListener("blur",()=>keys.clear());
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close();});
 function close(){stop();modal.hidden=true;document.body.style.overflow="";game=null;}
 })();
 /* Category filtering for original arcade games */
