@@ -271,6 +271,32 @@ $("customGameRestart").addEventListener("click",()=>start(game));
 $("customGameClose").addEventListener("click",close);
 modal.addEventListener("click",e=>{if(e.target===modal)close();});
 document.querySelectorAll("[data-custom-game]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.customGame)));
+
+/* Mobile-only analog joystick: Android and iPhone/iPad touch devices. */
+const joystick=$("mobileJoystick"),joystickKnob=$("joystickKnob");
+const mobileAppleAndroid=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&("ontouchstart" in window||navigator.maxTouchPoints>0);
+if(joystick&&mobileAppleAndroid){
+ joystick.hidden=false;
+ let joyPointer=null;
+ const joyKeys=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
+ function releaseJoy(){joyPointer=null;joyKeys.forEach(k=>keys.delete(k));joystickKnob.style.transform="translate(0,0)";}
+ function moveJoy(e){
+  if(joyPointer!==e.pointerId)return;
+  const r=joystick.querySelector(".joystick-ring").getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy;
+  const max=r.width*.34,dist=Math.hypot(dx,dy),scale=dist>max?max/dist:1;
+  joystickKnob.style.transform="translate("+(dx*scale)+"px,"+(dy*scale)+"px)";
+  joyKeys.forEach(k=>keys.delete(k));
+  const dead=r.width*.12;
+  if(Math.abs(dx)>dead&&Math.abs(dx)>Math.abs(dy)*.55)keys.add(dx<0?"ArrowLeft":"ArrowRight");
+  if(Math.abs(dy)>dead&&Math.abs(dy)>Math.abs(dx)*.55)keys.add(dy<0?"ArrowUp":"ArrowDown");
+ }
+ joystick.addEventListener("pointerdown",e=>{e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoy(e);});
+ joystick.addEventListener("pointermove",moveJoy);
+ joystick.addEventListener("pointerup",releaseJoy);
+ joystick.addEventListener("pointercancel",releaseJoy);
+ joystick.addEventListener("lostpointercapture",releaseJoy);
+}else if(joystick){joystick.remove();}
 document.querySelectorAll("[data-custom-key]").forEach(b=>{const k=b.dataset.customKey;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(k);});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));});
 window.addEventListener("keydown",e=>{if(modal.hidden)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))e.preventDefault();keys.add(k);});
 window.addEventListener("keyup",e=>keys.delete(e.key));
