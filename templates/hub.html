@@ -6,8 +6,8 @@
   <meta name="description" content="Gaming utilities and creative software built into internetisgames12.com.">
   <title>Gamer Software Hub — internetisgames12.com</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261210-5">
-  <link rel="stylesheet" href="{{ url_for('static', filename='hub.css') }}?v=20261210-2">
-  <script src="{{ url_for('static', filename='hub.js') }}?v=20261210-2" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='hub.css') }}?v=20261210-3">
+  <script src="{{ url_for('static', filename='hub.js') }}?v=20261210-3" defer></script>
 </head>
 <body class="arcade-page hub-page">
   <header class="site-header">
@@ -20,7 +20,7 @@
       <div class="eyebrow"><span class="pulse"></span> GAMER COMMAND CENTER</div>
       <h1>YOUR GAMING <em>TOOLKIT.</em></h1>
       <p>Train your aim, track your gamer profile, build mini web projects, and keep your notes — all inside the site.</p>
-      <div class="hub-stats"><span><b>11</b> BUILT-IN TOOLS</span><span><b>0</b> DOWNLOADS NEEDED</span><span><b>100%</b> BROWSER BASED</span></div>
+      <div class="hub-stats"><span><b>18</b> BUILT-IN TOOLS</span><span><b>0</b> DOWNLOADS NEEDED</span><span><b>100%</b> BROWSER BASED</span></div>
     </section>
 
     <section class="profile-panel">
@@ -28,6 +28,31 @@
       <div class="profile-fields"><label for="gamerTag">GAMER TAG</label><input id="gamerTag" maxlength="20" placeholder="Enter your gamer tag" autocomplete="nickname"><small>Your profile and XP are saved on this device.</small></div>
       <div class="xp-panel"><span>PLAYER LEVEL</span><strong id="playerLevel">1</strong><div class="xp-track"><i id="xpBar"></i></div><small><b id="playerXp">0</b> / 100 XP</small></div>
       <button class="hub-button" id="practiceXp">Claim practice XP</button>
+    </section>
+
+    <section class="command-grid">
+      <article class="hub-card gamer-profile-card">
+        <div class="tool-kicker">PLAYER IDENTITY / ACCOUNT PROFILE</div><h2>🪪 Gamer Profile</h2>
+        <div class="profile-custom-row"><label for="profileAvatar">AVATAR</label><select id="profileAvatar"><option>👾</option><option>🎮</option><option>🔥</option><option>🐉</option><option>⚡</option><option>💀</option><option>🚀</option><option>🦊</option></select><label for="profileBanner">BANNER COLOR</label><input id="profileBanner" type="color" value="#d93655"></div>
+        <p class="tool-feedback">Your gamer tag, avatar, XP and achievements sync to your signed-in account.</p>
+        <div class="achievement-row" id="achievementRow"><span>🏁 First steps</span><span>🎯 Sharpshooter</span><span>⭐ Level 5</span><span>🏆 Arcade legend</span></div>
+      </article>
+      <article class="hub-card">
+        <div class="tool-kicker">GLOBAL / COMMUNITY</div><h2>🏆 Player Leaderboard</h2><p>Top players by account XP. Only public gamer tags and stats appear.</p>
+        <ol class="leaderboard-list" id="leaderboardList"><li>Loading players…</li></ol><button class="hub-button" id="refreshLeaderboard">Refresh leaderboard</button>
+      </article>
+      <article class="hub-card">
+        <div class="tool-kicker">YOUR LIBRARY</div><h2>❤️ Favorites & Recently Played</h2><p>Keep your favorite games close and jump back into recent games.</p>
+        <div id="favoriteGames" class="saved-game-list">Your favorites will appear here.</div>
+        <div id="recentGames" class="saved-game-list">Recently played games will appear here.</div>
+      </article>
+      <article class="hub-card">
+        <div class="tool-kicker">LISTEN WHILE YOU PLAY</div><h2>🎵 Mini Music Player</h2><p>Original synthesized background tones. Start or pause the chill loop.</p>
+        <div class="music-controls"><button class="hub-button primary" id="musicToggle">▶ Start music</button><label>Volume <input id="musicVolume" type="range" min="0" max="100" value="18"></label></div><p class="tool-feedback" id="musicStatus">Music starts only when you press play.</p>
+      </article>
+      <article class="hub-card">
+        <div class="tool-kicker">PLAY STATS</div><h2>📊 Your Gaming Stats</h2><div class="stat-tiles"><div><b id="statSessions">0</b><span>SESSIONS</span></div><div><b id="statMinutes">0</b><span>MINUTES</span></div><div><b id="statFavorites">0</b><span>FAVORITES</span></div></div><p class="tool-feedback">Stats are attached to your account when signed in.</p>
+      </article>
     </section>
 
     <section class="hub-grid">
