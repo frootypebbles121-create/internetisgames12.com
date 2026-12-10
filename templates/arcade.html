@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play free mini-games directly on internetisgames12.com.">
   <title>Built-in Arcade — internetisgames12.com</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261210-6">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261210-7">
   <script src="{{ url_for('static', filename='arcade.js') }}?v=20261210-4" defer></script>
   <script src="{{ url_for('static', filename='player.js') }}?v=20261210-2" defer></script>
 </head>
@@ -60,10 +60,10 @@
     <section class="arcade-feature-strip" aria-label="Arcade features">
       <div class="arcade-feature"><span class="arcade-feature-icon">⚡</span><div><b>ARCADE BOOST</b><small>Fast-loading games with mobile-friendly controls.</small></div></div>
       <div class="arcade-feature"><span class="arcade-feature-icon">🏆</span><div><b>CHASE YOUR BEST</b><small>Beat your personal records and improve your skills.</small></div></div>
-      <div class="arcade-feature"><span class="arcade-feature-icon">🎮</span><div><b>13 ORIGINAL GAMES</b><small>Racing, action, sports, puzzles, and more.</small></div></div>
+      <div class="arcade-feature"><span class="arcade-feature-icon">🎮</span><div><b>14 ORIGINAL GAMES</b><small>Racing, action, sports, puzzles, and more.</small></div></div>
     </section>
     <section class="custom-games" id="custom-games">
-      <div class="custom-games-heading"><div><div class="eyebrow">ORIGINAL ARCADE EXPERIENCES</div><h2>BUILT TO <em>PLAY.</em></h2><p>13 original custom-built games. Each game has its own gameplay and controls.</p></div><span class="custom-games-tag">13 BUILT-IN GAMES</span></div>
+      <div class="custom-games-heading"><div><div class="eyebrow">ORIGINAL ARCADE EXPERIENCES</div><h2>BUILT TO <em>PLAY.</em></h2><p>14 original custom-built games. Each game has its own gameplay and controls.</p></div><span class="custom-games-tag">14 BUILT-IN GAMES</span></div>
       <div class="custom-category-bar" id="customGameCategories" aria-label="Filter games by category"><button class="custom-category active" data-custom-filter="all">All games</button><button class="custom-category" data-custom-filter="Action">Action</button><button class="custom-category" data-custom-filter="Adventure">Adventure</button><button class="custom-category" data-custom-filter="Sports">Sports</button><button class="custom-category" data-custom-filter="Puzzle">Puzzle</button><button class="custom-category" data-custom-filter="Skill">Skill</button><button class="custom-category" data-custom-filter="Racing">Racing</button><button class="custom-category" data-custom-filter="Shooter">Shooter</button></div><div class="custom-game-grid">
         <button class="custom-game-card" data-custom-game="racer" data-category="Racing"><span class="custom-game-art racer-art">🏎️</span><span class="custom-game-info"><b>Street Racer</b><small>Dodge traffic, collect coins, and survive as the road gets faster.</small><i>DRIVING · ARCADE</i></span></button>
         <button class="custom-game-card" data-custom-game="space" data-category="Shooter"><span class="custom-game-art space-art">🚀</span><span class="custom-game-info"><b>Space Defender</b><small>Pilot your ship, blast enemy waves, and protect your base.</small><i>SHOOTER · ACTION</i></span></button>
@@ -78,6 +78,7 @@
         <button class="custom-game-card" data-custom-game="zombie" data-category="Shooter"><span class="custom-game-art dungeon-art">🧟</span><span class="custom-game-info"><b>Zombie Survival</b><small>Fight off growing waves of zombies, dodge the horde, and survive.</small><i>SURVIVAL · SHOOTER</i></span></button>
         <button class="custom-game-card" data-custom-game="soccer" data-category="Sports"><span class="custom-game-art hoops-art">⚽</span><span class="custom-game-info"><b>Penalty Pro</b><small>Control shot angle and power to beat a moving goalkeeper.</small><i>SPORTS · PHYSICS</i></span></button>
         <button class="custom-game-card" data-custom-game="survivor" data-category="Action"><span class="custom-game-art space-art">🧟‍♂️</span><span class="custom-game-info"><b>Survivor Arena</b><small>A survivor.io-style arena: auto-shoot monsters, collect XP, level up, and build your power.</small><i>ROGUELITE · SURVIVAL</i></span></button>
+        <button class="custom-game-card" data-custom-game="blockblast" data-category="Puzzle"><span class="custom-game-art blockblast-art">🧩</span><span class="custom-game-info"><b>Block Blast</b><small>Fit colorful shapes, clear full rows and columns, and chase a high score.</small><i>PUZZLE · STRATEGY</i></span></button>
       </div>
     </section>
     <div class="custom-game-modal" id="customGameModal" hidden role="dialog" aria-modal="true" aria-labelledby="customGameTitle">
@@ -92,7 +93,7 @@
 </main>
   <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Made for fun. Keep playing.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
   <script src="{{ url_for('static', filename='game-library.js') }}?v=20261210-5" defer></script>
-  <script src="{{ url_for('static', filename='custom-games.js') }}?v=20261210-7" defer></script>
+  <script src="{{ url_for('static', filename='custom-games.js') }}?v=20261210-8" defer></script>
 
 <script>
 document.addEventListener("DOMContentLoaded",function(){
