@@ -188,3 +188,13 @@ window.addEventListener("keydown",e=>{if(modal.hidden)return;const k=e.key.lengt
 window.addEventListener("keyup",e=>keys.delete(e.key));
 function close(){stop();modal.hidden=true;document.body.style.overflow="";game=null;}
 })();
+/* Category filtering for original arcade games */
+document.addEventListener("DOMContentLoaded",()=>{
+ const filters=document.querySelectorAll("[data-custom-filter]");
+ const cards=document.querySelectorAll(".custom-game-card[data-category]");
+ filters.forEach(button=>button.addEventListener("click",()=>{
+  const category=button.dataset.customFilter;
+  filters.forEach(item=>item.classList.toggle("active",item===button));
+  cards.forEach(card=>{card.hidden=category!=="all"&&card.dataset.category!==category;});
+ }));
+});
