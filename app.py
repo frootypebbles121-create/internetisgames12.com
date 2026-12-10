@@ -237,6 +237,20 @@ def leaderboard():
 
 
 
+@app.get("/api/admin/overview")
+def admin_overview():
+    uid=session.get("user_id")
+    admin_name=os.environ.get("ADMIN_USERNAME","").strip().lower()
+    if not uid or not admin_name or str(session.get("username","")).lower()!=admin_name:
+        return jsonify({"error":"Admin access is not enabled for this account."}),403
+    with db() as conn:
+        users=conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+        friends=conn.execute("SELECT COUNT(*) AS n FROM friendships WHERE status='accepted'").fetchone()["n"]
+        messages=conn.execute("SELECT COUNT(*) AS n FROM community_messages").fetchone()["n"]
+        scores=conn.execute("SELECT COUNT(*) AS n FROM tournament_scores").fetchone()["n"]
+    return jsonify({"users":users,"friendships":friends,"messages":messages,"tournament_entries":scores})
+
+
 @app.get("/api/friends")
 def get_friends():
     uid = session.get("user_id")
