@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover Roblox experiences and launch your next adventure with internetisgames12.com.">
+  <title>internetisgames12.com — Find Your Next Adventure</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="internetisgames12.com home">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
+    <nav><a href="#games">Explore</a><a href="#about">About</a></nav>
+    <a class="header-cta" href="#games">Find a game <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> YOUR NEXT FAVORITE GAME IS HERE</div>
+        <h1>LESS SCROLLING.<br><em>MORE PLAYING.</em></h1>
+        <p>Find your next Roblox adventure. Browse experiences, discover something new, and jump straight into the action.</p>
+        <a class="button button-primary" href="#games">Explore games <span>→</span></a>
+        <div class="hero-meta"><span>✦ Curated discoveries</span><span>✦ One-click launch</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="float-card card-back"><span>DISCOVER</span><b>NEW WORLDS</b><small>YOUR NEXT QUEST AWAITS</small></div>
+        <div class="float-card card-front"><div class="pixel-icon">✦</div><span>READY WHEN YOU ARE</span><b>PRESS PLAY.</b><small>ADVENTURE STARTS HERE</small></div>
+        <div class="spark spark-a">✳</div><div class="spark spark-b">✦</div>
+      </div>
+    </section>
+
+    <section class="library section" id="games">
+      <div class="section-top">
+        <div><div class="eyebrow">THE LIBRARY</div><h2>Pick your <em>next game.</em></h2><p class="section-sub">A few places to start your next adventure.</p></div>
+        <div class="library-count"><strong>{{ games|length }}</strong><span>GAMES<br>LISTED</span></div>
+      </div>
+      <div class="toolbar">
+        <label class="searchbox"><span>⌕</span><input id="gameSearch" type="search" placeholder="Search games or genres..." autocomplete="off"><kbd>SEARCH</kbd></label>
+        <div class="filters" id="filters">
+          <button class="filter active" data-category="all">All games</button>
+          {% for category in categories %}<button class="filter" data-category="{{ category|lower }}">{{ category }}</button>{% endfor %}
+        </div>
+      </div>
+      <div class="game-grid" id="gameGrid">
+        {% for game in games %}
+        <article class="game-card" data-name="{{ game.name|lower }}" data-category="{{ game.category|lower }}">
+          <div class="game-cover cover-{{ loop.index0 % 3 }}">
+            <span class="cover-icon">{{ game.icon }}</span>
+            <span class="cover-label">INTERNETISGAMES12.COM PICK</span>
+            <span class="cover-number">0{{ loop.index }}</span>
+          </div>
+          <div class="game-details">
+            <div class="game-category">{{ game.category }}</div>
+            <h3>{{ game.name }}</h3>
+            <p>{{ game.description }}</p>
+            <a class="play-link" href="{{ url_for('play_game', game_id=game.game_id) }}" target="_blank" rel="noopener noreferrer">PLAY ON ROBLOX <span>↗</span></a>
+          </div>
+        </article>
+        {% else %}
+        <div class="empty-state">No games have been added yet. Check back soon.</div>
+        {% endfor %}
+      </div>
+      <div class="no-results" id="noResults" hidden><strong>No games found.</strong><span>Try a different title or category.</span></div>
+      <p class="results-note" id="resultsNote">Showing {{ games|length }} games</p>
+    </section>
+
+    <section class="about section" id="about">
+      <div class="about-mark">SG<span>.</span></div>
+      <div><div class="eyebrow">WHAT IS INTERNETISGAMES12.COM?</div><h2>Your shortcut to <em>good games.</em></h2><p>internetisgames12.com is an independent discovery hub for Roblox experiences. We help you find games; Roblox handles the actual gameplay, accounts, and servers.</p></div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Independent fan-made discovery website. Not affiliated with or endorsed by Roblox Corporation.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
+</body>
+</html>
