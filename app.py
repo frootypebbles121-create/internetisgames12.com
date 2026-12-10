@@ -1,10 +1,46 @@
 import json
+import os
 import re
+import secrets
+import sqlite3
 from pathlib import Path
-from flask import Flask, abort, redirect, render_template
+from urllib.parse import urlparse
+
+from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
+INSTANCE_DIR = Path(os.environ.get("INSTANCE_DIR", BASE_DIR / "instance"))
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+DATABASE_PATH = os.environ.get("DATABASE_PATH", str(INSTANCE_DIR / "internetisgames12.sqlite3"))
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config["MAX_CONTENT_LENGTH"] = 120 * 1024
+
+
+def db():
+    conn = sqlite3.connect(DATABASE_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    with db() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS user_saves (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            data TEXT NOT NULL DEFAULT '{}',
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+
+
+init_db()
+
 
 def load_games():
     try:
@@ -13,10 +49,8 @@ def load_games():
     except (OSError, json.JSONDecodeError):
         app.logger.exception("Could not load games.json")
         return []
-
     if not isinstance(games, list):
         return []
-
     result = []
     for game in games:
         if not isinstance(game, dict):
@@ -33,6 +67,13 @@ def load_games():
         })
     return result
 
+
+def safe_next(value, fallback="/hub"):
+    if value and value.startswith("/") and not value.startswith("//"):
+        return value
+    return fallback
+
+
 @app.after_request
 def security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -44,19 +85,102 @@ def security_headers(response):
     )
     return response
 
+
 @app.route("/")
 def home():
     games = load_games()
     categories = sorted({g["category"] for g in games})
     return render_template("index.html", games=games, categories=categories)
 
+
 @app.route("/arcade")
 def arcade():
     return render_template("arcade.html")
 
+
 @app.route("/hub")
 def software_hub():
     return render_template("hub.html")
+
+
+@app.route("/account", methods=["GET", "POST"])
+def account():
+    mode = request.args.get("mode", "login")
+    next_url = safe_next(request.values.get("next"), "/hub")
+    error = ""
+    if request.method == "POST":
+        mode = request.form.get("mode", "login")
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if not re.fullmatch(r"[A-Za-z0-9_]{3,20}", username):
+            error = "Username must be 3–20 characters: letters, numbers, or underscores."
+        elif len(password) < 8 or len(password) > 128:
+            error = "Password must be between 8 and 128 characters."
+        else:
+            with db() as conn:
+                user = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+                if mode == "register":
+                    if user:
+                        error = "That username is already taken. Try another."
+                    else:
+                        cur = conn.execute(
+                            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                            (username, generate_password_hash(password))
+                        )
+                        user_id = cur.lastrowid
+                        conn.execute("INSERT INTO user_saves (user_id, data) VALUES (?, '{}')", (user_id,))
+                        session.clear()
+                        session["user_id"] = user_id
+                        session["username"] = username
+                        return redirect(next_url)
+                elif user and check_password_hash(user["password_hash"], password):
+                    session.clear()
+                    session["user_id"] = user["id"]
+                    session["username"] = user["username"]
+                    return redirect(next_url)
+                else:
+                    error = "Username or password is incorrect."
+    return render_template("account.html", mode=mode, error=error, next_url=next_url)
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
+
+
+@app.get("/api/saves")
+def get_saves():
+    if "user_id" not in session:
+        return jsonify({"error": "Please log in."}), 401
+    with db() as conn:
+        row = conn.execute("SELECT data FROM user_saves WHERE user_id = ?", (session["user_id"],)).fetchone()
+    try:
+        data = json.loads(row["data"]) if row else {}
+    except (TypeError, json.JSONDecodeError):
+        data = {}
+    return jsonify({"saves": data})
+
+
+@app.put("/api/saves")
+def put_saves():
+    if "user_id" not in session:
+        return jsonify({"error": "Please log in."}), 401
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("saves"), dict):
+        return jsonify({"error": "Invalid save data."}), 400
+    saves = payload["saves"]
+    if len(json.dumps(saves, ensure_ascii=False)) > 100_000:
+        return jsonify({"error": "Save data is too large."}), 413
+    safe_saves = {str(k): v for k, v in saves.items()
+                  if isinstance(k, str) and (k.startswith("iig12_") or k.startswith("iig-"))}
+    with db() as conn:
+        conn.execute("""INSERT INTO user_saves (user_id, data, updated_at)
+            VALUES (?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(user_id) DO UPDATE SET data=excluded.data, updated_at=CURRENT_TIMESTAMP""",
+            (session["user_id"], json.dumps(safe_saves, ensure_ascii=False)))
+    return jsonify({"ok": True})
+
 
 @app.route("/play/<game_id>")
 def play_game(game_id):
@@ -67,9 +191,11 @@ def play_game(game_id):
         abort(404)
     return redirect(f"https://www.roblox.com/games/{game_id}/", code=302)
 
+
 @app.errorhandler(404)
 def not_found(error):
     return render_template("404.html"), 404
+
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
