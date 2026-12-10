@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Discover Roblox experiences and launch your next adventure with internetisgames12.com.">
+  <meta name="description" content="Discover Roblox experiences and play free browser games on internetisgames12.com.">
   <title>internetisgames12.com — Find Your Next Adventure</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
@@ -11,8 +11,8 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/" aria-label="internetisgames12.com home">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
-    <nav><a href="#games">Explore</a><a href="#about">About</a></nav>
-    <a class="header-cta" href="#games">Find a game <span>↗</span></a>
+    <nav><a href="#games">Roblox games</a><a href="/arcade">Built-in arcade</a><a href="#about">About</a></nav>
+    <a class="header-cta" href="/arcade">Play arcade <span>↗</span></a>
   </header>
 
   <main>
@@ -21,9 +21,10 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> YOUR NEXT FAVORITE GAME IS HERE</div>
         <h1>LESS SCROLLING.<br><em>MORE PLAYING.</em></h1>
-        <p>Find your next Roblox adventure. Browse experiences, discover something new, and jump straight into the action.</p>
-        <a class="button button-primary" href="#games">Explore games <span>→</span></a>
-        <div class="hero-meta"><span>✦ Curated discoveries</span><span>✦ One-click launch</span></div>
+        <p>Discover Roblox experiences or jump into free mini-games that run right here on the website. No extra downloads needed.</p>
+        <a class="button button-primary" href="#games">Explore Roblox games <span>→</span></a>
+        <a class="button button-secondary" href="/arcade">Play built-in games <span>↗</span></a>
+        <div class="hero-meta"><span>✦ Curated discoveries</span><span>✦ Free browser arcade</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -35,7 +36,7 @@
 
     <section class="library section" id="games">
       <div class="section-top">
-        <div><div class="eyebrow">THE LIBRARY</div><h2>Pick your <em>next game.</em></h2><p class="section-sub">A few places to start your next adventure.</p></div>
+        <div><div class="eyebrow">THE ROBLOX LIBRARY</div><h2>Pick your <em>next game.</em></h2><p class="section-sub">Browse Roblox experiences and launch them on Roblox.</p></div>
         <div class="library-count"><strong>{{ games|length }}</strong><span>GAMES<br>LISTED</span></div>
       </div>
       <div class="toolbar">
@@ -68,12 +69,17 @@
       <p class="results-note" id="resultsNote">Showing {{ games|length }} games</p>
     </section>
 
+    <section class="arcade-promo">
+      <div><div class="eyebrow">NO DOWNLOADS. JUST PLAY.</div><h2>Try the <em>built-in arcade.</em></h2><p>Snake, 2048, Tic-Tac-Toe, Reaction Test, and Click Rush — playable right here.</p></div>
+      <a class="button button-primary" href="/arcade">Enter the arcade <span>→</span></a>
+    </section>
+
     <section class="about section" id="about">
       <div class="about-mark">SG<span>.</span></div>
-      <div><div class="eyebrow">WHAT IS INTERNETISGAMES12.COM?</div><h2>Your shortcut to <em>good games.</em></h2><p>internetisgames12.com is an independent discovery hub for Roblox experiences. We help you find games; Roblox handles the actual gameplay, accounts, and servers.</p></div>
+      <div><div class="eyebrow">WHAT IS INTERNETISGAMES12.COM?</div><h2>Your shortcut to <em>good games.</em></h2><p>internetisgames12.com is an independent gaming hub. Discover Roblox experiences or play our own mini-games directly in your browser.</p></div>
     </section>
   </main>
 
-  <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Independent fan-made discovery website. Not affiliated with or endorsed by Roblox Corporation.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
+  <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Independent fan-made gaming website. Not affiliated with or endorsed by Roblox Corporation.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
 </body>
 </html>
