@@ -24,7 +24,8 @@ function start(id){
  geometry:["Geometry Dash","Tap the game or press SPACE / UP to jump. Avoid spikes and blocks. Your best distance is saved on this device."],
  drift:["Drift Circuit","WASD / arrows to drive. Hold SPACE for a handbrake drift. Stay on the asphalt and build your drift score."],
  zombie:["Zombie Survival","WASD / arrows to move. SPACE or ACTION fires at the nearest zombie. Survive the waves."],
- soccer:["Penalty Pro","Use LEFT / RIGHT to aim, UP / DOWN for power, then SPACE or SHOOT. Beat the moving keeper."], survivor:["Survivor Arena","Move with WASD / arrow keys. Your hero automatically fires at nearby monsters. Collect XP gems, level up, and survive as long as you can."]
+ soccer:["Penalty Pro","Use LEFT / RIGHT to aim, UP / DOWN for power, then SPACE or SHOOT. Beat the moving keeper."], blockblast:["Block Blast","Select one of the three shapes, then tap the board to place it. Fill a full row or column to clear it."],
+ survivor:["Survivor Arena","Move with WASD / arrow keys. Your hero automatically fires at nearby monsters. Collect XP gems, level up, and survive as long as you can."]
  }[id];
  $("customGameTitle").textContent=data[0];$("customGameHelp").textContent=data[1];
  $("customGameAction").textContent=id==="space"||id==="soccer"?"FIRE":id==="hoops"?"SHOOT":id==="geometry"?"JUMP":id==="zombie"?"QUICK SHOT":id==="survivor"?"DASH":"BOOST";
@@ -74,6 +75,9 @@ function initGame(){
   gameState={x:360,y:210,angle:-Math.PI/2,speed:0,skid:0,particles:[],lap:0,checkpoint:0,trackTime:0};status("Drive around the oval. Drift with SPACE to earn points.");
  }else if(game==="zombie"){
   gameState={x:360,y:210,angle:0,zombies:[],shots:[],spawn:0,fire:0,lives:5,wave:1,invuln:0,weaponTier:0,weaponName:"Sidearm"};status("Sidearm equipped. Survive waves to unlock stronger weapons.");
+ }else if(game==="blockblast"){
+  gameState={grid:Array.from({length:10},()=>Array(10).fill(0)),pieces:[],selected:0,placed:0};
+  blockBlastNewPieces();status("Pick a shape below, then tap an open spot. Clear full rows or columns.");
  }else if(game==="survivor"){
   gameState={x:360,y:210,hp:100,maxHp:100,enemies:[],bullets:[],gems:[],spawn:0,fire:0,invuln:0,level:1,xp:0,nextXp:8,damage:1,fireRate:.48,moveSpeed:220,dash:0,kills:0,weaponTier:0,weaponName:"Pulse Blaster"};status("Pulse Blaster equipped. Collect XP to unlock stronger weapons and upgrades.");
  }else if(game==="soccer"){
@@ -206,8 +210,16 @@ function shootHoop(x,y){
  if(x>0&&y>0){const dx=s.hoopX-70,dy=s.hoopY-y;angle=Math.max(-1.42,Math.min(-.15,Math.atan2(dy,s.hoopX-70)));power=Math.max(.35,Math.min(1,.45+(s.hoopY-y)/330));}
  const v=power*650;s.ball={x:70,y:340,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,scored:false};s.shots++;status("Shot "+s.shots+" · Angle "+Math.round(-angle*180/Math.PI)+"° · Power "+Math.round(power*100)+"%");
 }
+
+const blockShapes=[[[1,1,1],[0,1,0]],[[1,1],[1,1]],[[1,1,1,1]],[[1],[1],[1],[1]],[[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],[[1,1,1]],[[1,1],[1,0]],[[1,0],[1,1]],[[1,1,1],[0,1,0],[0,1,0]],[[1,1,1],[1,0,1]],[[1,1,1,1],[1,0,0,0]],[[1,1],[1,1],[1,1]],[[1,1,1],[1,1,1]]];
+function blockBlastNewPieces(){gameState.pieces=Array.from({length:3},()=>({shape:blockShapes[Math.floor(Math.random()*blockShapes.length)],used:false,color:["#58d8ff","#ff7186","#b59aff","#ffd166","#62e1b1"][Math.floor(Math.random()*5)]}));gameState.selected=gameState.pieces.findIndex(p=>!p.used);}
+function blockBlastCanPlace(shape,row,col){for(let y=0;y<shape.length;y++)for(let x=0;x<shape[y].length;x++)if(shape[y][x]&&(row+y>=10||col+x>=10||row+y<0||col+x<0||gameState.grid[row+y][col+x]))return false;return true;}
+function blockBlastCanFit(p){for(let y=0;y<10;y++)for(let x=0;x<10;x++)if(blockBlastCanPlace(p.shape,y,x))return true;return false;}
+function blockBlastPlace(row,col){const s=gameState,p=s.pieces[s.selected];if(!p||p.used||!blockBlastCanPlace(p.shape,row,col)){status("That shape doesn't fit there. Try another spot.");return;}p.shape.forEach((line,y)=>line.forEach((v,x)=>{if(v)s.grid[row+y][col+x]=p.color;}));p.used=true;let rows=[],cols=[];for(let y=0;y<10;y++)if(s.grid[y].every(Boolean))rows.push(y);for(let x=0;x<10;x++)if(s.grid.every(row=>row[x]))cols.push(x);const n=rows.length+cols.length;if(n){rows.forEach(y=>s.grid[y].fill(0));cols.forEach(x=>s.grid.forEach(row=>row[x]=0));setScore(score+n*n*10+n*10);status("Cleared "+n+" line"+(n===1?"":"s")+"!");}else setScore(score+p.shape.flat().filter(Boolean).length);if(s.pieces.every(q=>q.used))blockBlastNewPieces();else s.selected=s.pieces.findIndex(q=>!q.used);if(!s.pieces.some(q=>!q.used&&blockBlastCanFit(q)))finish("No more moves!");}
+function drawBlockblast(){const s=gameState;rect(0,0,W,H,"#101522");text("BLOCK BLAST",W/2,27,20,"#f5f5f7");const z=34,g=3,l=(W-(z*10+g*9))/2,t=42;for(let y=0;y<10;y++)for(let x=0;x<10;x++){const xx=l+x*(z+g),yy=t+y*(z+g);rounded(xx,yy,z,z,5,s.grid[y][x]||"#202b3c");if(s.grid[y][x])rect(xx+5,yy+5,z-10,3,"#ffffff45");}text("CHOOSE A SHAPE",W/2,323,12,"#aeb8ca");s.pieces.forEach((p,i)=>{const cx=130+i*230,cy=365,cell=18;if(p.used){text("✓",cx,cy+5,24,"#62e1b1");return;}if(i===s.selected){ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.strokeRect(cx-55,cy-40,110,76);}p.shape.forEach((line,y)=>line.forEach((v,x)=>{if(v)rounded(cx-p.shape[0].length*cell/2+x*cell,cy-p.shape.length*cell/2+y*cell,cell-2,cell-2,4,p.color);}));if(i===s.selected)text("SELECTED",cx,cy+49,9,"#58e6ff");});}
+
 function draw(){
- ctx.clearRect(0,0,W,H);if(game==="racer")drawRacer();if(game==="space")drawSpace();if(game==="dungeon")drawDungeon();if(game==="hoops")drawHoops();if(game==="platformer")drawPlatformer();if(game==="breakout")drawBreakout();if(game==="tank")drawTank();if(game==="flappy")drawFlappy();if(game==="geometry")drawGeometry();if(game==="drift")drawDrift();if(game==="zombie")drawZombie();if(game==="survivor")drawSurvivor();if(game==="soccer")drawSoccer();
+ ctx.clearRect(0,0,W,H);if(game==="racer")drawRacer();if(game==="space")drawSpace();if(game==="dungeon")drawDungeon();if(game==="hoops")drawHoops();if(game==="platformer")drawPlatformer();if(game==="breakout")drawBreakout();if(game==="tank")drawTank();if(game==="flappy")drawFlappy();if(game==="geometry")drawGeometry();if(game==="drift")drawDrift();if(game==="zombie")drawZombie();if(game==="survivor")drawSurvivor();if(game==="soccer")drawSoccer();if(game==="blockblast")drawBlockblast();
  if(ended){rect(0,0,W,H,"#05070bc9");text("GAME OVER",W/2,190,38);text("Score: "+score,W/2,232,20,colors.gold);text("Press RESTART to race again",W/2,270,14,colors.white);}
 }
 function drawRacer(){
@@ -262,6 +274,7 @@ function drawHoops(){
  text("ANGLE "+Math.round(-s.angle*180/Math.PI)+"°",20,28,13,"#fff","left");text("POWER "+Math.round(s.power*100)+"%",700,28,13,"#fff","right");text("MADE "+s.made+" / "+s.shots,360,395,14,"#fff");
  if(!s.ball){ctx.strokeStyle="#fff9";ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(70,340);ctx.lineTo(70+Math.cos(s.angle)*s.power*210,340+Math.sin(s.angle)*s.power*210);ctx.stroke();ctx.setLineDash([]);}
 }
+canvas.addEventListener("pointerdown",e=>{if(game!=="blockblast"||ended)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;const z=34,g=3,l=(W-(z*10+g*9))/2,t=42;if(y>=t&&y<t+10*(z+g)){const c=Math.floor((x-l)/(z+g)),row=Math.floor((y-t)/(z+g));if(row>=0&&row<10&&c>=0&&c<10)blockBlastPlace(row,c);return;}if(y>325&&y<420){const i=Math.max(0,Math.min(2,Math.round((x-130)/230)));if(gameState.pieces[i]&&!gameState.pieces[i].used){gameState.selected=i;status("Shape selected. Tap the board to place it.");}}});
 canvas.addEventListener("pointerdown",e=>{if(game==="geometry"&&!ended){e.preventDefault();if(gameState.onGround){gameState.vy=-590;gameState.onGround=false;}}});
 $("customGameAction").addEventListener("click",()=>{if(!game||ended)return;if(game==="space"){gameState.shots.push({x:gameState.x,y:gameState.y-20});}else if(game==="tank"){const s=gameState;s.shots.push({x:s.x,y:s.y,vx:Math.cos(s.dir)*390,vy:Math.sin(s.dir)*390});}else if(game==="breakout"){gameState.ball.stuck=false;gameState.ball.vx=190;gameState.ball.vy=-220;}else if(game==="flappy"){gameState.vy=-330;gameState.started=true;}else if(game==="hoops")shootHoop();else if(game==="soccer"&&!gameState.ball){const s=gameState,v=s.power*760;s.ball={x:360,y:350,vx:Math.cos(s.angle)*v,vy:Math.sin(s.angle)*v,scored:false};s.shots++;}else if(game==="zombie"&&gameState.zombies.length){const s=gameState,z=s.zombies.reduce((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(b.x-s.x,b.y-s.y)?a:b),a=Math.atan2(z.y-s.y,z.x-s.x);s.shots.push({x:s.x,y:s.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520});}else if(game==="geometry"&&gameState.onGround){gameState.vy=-590;gameState.onGround=false;}else if(game==="survivor"){gameState.dash=.45;status("DASH!");}else if(game==="racer"){gameState.speed=Math.min(540,gameState.speed+45);status("Boost!");}});
 $("customGameAction").addEventListener("pointerdown",e=>{if(game==="drift"){e.preventDefault();keys.add(" ");}});
