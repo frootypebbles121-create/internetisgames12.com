@@ -25,3 +25,12 @@
 /* Reliability fixes: keep the custom-game canvas visible and touch-friendly. */
 #customGameCanvas{display:block;min-height:220px;aspect-ratio:12/7;}
 .custom-game-modal[hidden],.game-modal[hidden]{display:none!important;}
+
+/* Arcade visual polish pass */
+#customGameCanvas{box-shadow:0 14px 38px #0009,inset 0 0 0 1px #ffffff12;border-color:#48536a;}
+.custom-game-card{box-shadow:0 8px 24px #0003;}
+.custom-game-card:active{transform:translateY(0) scale(.985);}
+.custom-game-info b{letter-spacing:.2px;}
+.custom-action,.custom-restart,.custom-touch-pad button{transition:transform .12s,filter .12s,background .12s;}
+.custom-action:hover,.custom-restart:hover,.custom-touch-pad button:hover{filter:brightness(1.2);}
+.custom-action:active,.custom-restart:active,.custom-touch-pad button:active{transform:scale(.96);}
