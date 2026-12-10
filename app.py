@@ -258,11 +258,12 @@ def add_friend():
     with db() as conn:
         target=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(username,)).fetchone()
         if not target or target["id"]==uid: return jsonify({"error":"Player not found, or that's you."}),404
-        low,high=sorted((uid,target["id"]))
-        row=conn.execute("SELECT status FROM friendships WHERE user_a=? AND user_b=?",(low,high)).fetchone()
+        row=conn.execute("SELECT user_a,user_b,status FROM friendships WHERE (user_a=? AND user_b=?) OR (user_a=? AND user_b=?)",(uid,target["id"],target["id"],uid)).fetchone()
         if row and row["status"]=="accepted": return jsonify({"ok":True,"status":"accepted"})
-        if row:
-            conn.execute("UPDATE friendships SET status='accepted' WHERE user_a=? AND user_b=?",(low,high)); status="accepted"
+        if row and row["user_a"]==target["id"]:
+            conn.execute("UPDATE friendships SET status='accepted' WHERE user_a=? AND user_b=?",(target["id"],uid)); status="accepted"
+        elif row:
+            status="pending"
         else:
             conn.execute("INSERT INTO friendships(user_a,user_b,status) VALUES(?,?,'pending')",(uid,target["id"])); status="pending"
     return jsonify({"ok":True,"status":status})
@@ -276,8 +277,7 @@ def accept_friend():
     with db() as conn:
         target=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(username,)).fetchone()
         if not target: return jsonify({"error":"Player not found."}),404
-        low,high=sorted((uid,target["id"]))
-        changed=conn.execute("UPDATE friendships SET status='accepted' WHERE user_a=? AND user_b=? AND status='pending'",(low,high)).rowcount
+        changed=conn.execute("UPDATE friendships SET status='accepted' WHERE user_a=? AND user_b=? AND status='pending'",(target["id"],uid)).rowcount
     return jsonify({"ok":True}) if changed else (jsonify({"error":"No pending request."}),404)
 
 
@@ -289,8 +289,7 @@ def get_chat():
     with db() as conn:
         other=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(name,)).fetchone()
         if not other: return jsonify({"messages":[]})
-        low,high=sorted((uid,other["id"]))
-        f=conn.execute("SELECT status FROM friendships WHERE user_a=? AND user_b=?",(low,high)).fetchone()
+        f=conn.execute("SELECT status FROM friendships WHERE (user_a=? AND user_b=?) OR (user_a=? AND user_b=?)",(uid,other["id"],other["id"],uid)).fetchone()
         if not f or f["status"]!="accepted": return jsonify({"error":"Chat is for accepted friends only."}),403
         rows=conn.execute("""SELECT u.username AS sender,m.message,m.created_at FROM community_messages m
             JOIN users u ON u.id=m.sender_id WHERE (m.sender_id=? AND m.receiver_id=?) OR (m.sender_id=? AND m.receiver_id=?)
