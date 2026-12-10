@@ -37,6 +37,27 @@ def init_db():
             data TEXT NOT NULL DEFAULT '{}',
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS friendships (
+            user_a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            user_b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(user_a, user_b)
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS community_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            receiver_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS tournament_scores (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            event_key TEXT NOT NULL,
+            score INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(user_id, event_key)
+        )""")
 
 
 init_db()
@@ -213,6 +234,100 @@ def leaderboard():
         })
     rows.sort(key=lambda item: (item["xp"], item["level"]), reverse=True)
     return jsonify({"players": rows[:50]})
+
+
+
+@app.get("/api/friends")
+def get_friends():
+    uid = session.get("user_id")
+    if not uid: return jsonify({"error": "Please log in."}), 401
+    with db() as conn:
+        rows = conn.execute("""SELECT u.username, f.status, f.user_b, f.user_a
+            FROM friendships f JOIN users u ON u.id=CASE WHEN f.user_a=? THEN f.user_b ELSE f.user_a END
+            WHERE f.user_a=? OR f.user_b=? ORDER BY f.created_at DESC LIMIT 100""",(uid,uid,uid)).fetchall()
+    return jsonify({"friends":[{"username":r["username"],"status":r["status"],
+        "incoming":r["user_b"]==uid and r["status"]=="pending"} for r in rows]})
+
+
+@app.post("/api/friends")
+def add_friend():
+    uid=session.get("user_id")
+    if not uid: return jsonify({"error":"Please log in."}),401
+    username=str((request.get_json(silent=True) or {}).get("username","")).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_]{3,20}",username): return jsonify({"error":"Enter a valid username."}),400
+    with db() as conn:
+        target=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(username,)).fetchone()
+        if not target or target["id"]==uid: return jsonify({"error":"Player not found, or that's you."}),404
+        low,high=sorted((uid,target["id"]))
+        row=conn.execute("SELECT status FROM friendships WHERE user_a=? AND user_b=?",(low,high)).fetchone()
+        if row and row["status"]=="accepted": return jsonify({"ok":True,"status":"accepted"})
+        if row:
+            conn.execute("UPDATE friendships SET status='accepted' WHERE user_a=? AND user_b=?",(low,high)); status="accepted"
+        else:
+            conn.execute("INSERT INTO friendships(user_a,user_b,status) VALUES(?,?,'pending')",(uid,target["id"])); status="pending"
+    return jsonify({"ok":True,"status":status})
+
+
+@app.post("/api/friends/accept")
+def accept_friend():
+    uid=session.get("user_id")
+    if not uid: return jsonify({"error":"Please log in."}),401
+    username=str((request.get_json(silent=True) or {}).get("username","")).strip()
+    with db() as conn:
+        target=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(username,)).fetchone()
+        if not target: return jsonify({"error":"Player not found."}),404
+        low,high=sorted((uid,target["id"]))
+        changed=conn.execute("UPDATE friendships SET status='accepted' WHERE user_a=? AND user_b=? AND status='pending'",(low,high)).rowcount
+    return jsonify({"ok":True}) if changed else (jsonify({"error":"No pending request."}),404)
+
+
+@app.get("/api/chat")
+def get_chat():
+    uid=session.get("user_id")
+    if not uid: return jsonify({"error":"Please log in."}),401
+    name=request.args.get("with","")[:20]
+    with db() as conn:
+        other=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(name,)).fetchone()
+        if not other: return jsonify({"messages":[]})
+        low,high=sorted((uid,other["id"]))
+        f=conn.execute("SELECT status FROM friendships WHERE user_a=? AND user_b=?",(low,high)).fetchone()
+        if not f or f["status"]!="accepted": return jsonify({"error":"Chat is for accepted friends only."}),403
+        rows=conn.execute("""SELECT u.username AS sender,m.message,m.created_at FROM community_messages m
+            JOIN users u ON u.id=m.sender_id WHERE (m.sender_id=? AND m.receiver_id=?) OR (m.sender_id=? AND m.receiver_id=?)
+            ORDER BY m.id DESC LIMIT 50""",(uid,other["id"],other["id"],uid)).fetchall()
+    return jsonify({"messages":[dict(r) for r in reversed(rows)]})
+
+
+@app.post("/api/chat")
+def send_chat():
+    uid=session.get("user_id")
+    if not uid: return jsonify({"error":"Please log in."}),401
+    payload=request.get_json(silent=True) or {}; name=str(payload.get("with","")).strip()[:20]; msg=str(payload.get("message","")).strip()
+    if not msg or len(msg)>300: return jsonify({"error":"Messages must be 1–300 characters."}),400
+    with db() as conn:
+        other=conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE",(name,)).fetchone()
+        if not other: return jsonify({"error":"Player not found."}),404
+        low,high=sorted((uid,other["id"]))
+        f=conn.execute("SELECT status FROM friendships WHERE user_a=? AND user_b=?",(low,high)).fetchone()
+        if not f or f["status"]!="accepted": return jsonify({"error":"Add and accept each other first."}),403
+        conn.execute("INSERT INTO community_messages(sender_id,receiver_id,message) VALUES(?,?,?)",(uid,other["id"],msg))
+    return jsonify({"ok":True})
+
+
+@app.post("/api/tournament-score")
+def save_tournament_score():
+    uid=session.get("user_id")
+    if not uid: return jsonify({"error":"Please log in."}),401
+    payload=request.get_json(silent=True) or {}; event=str(payload.get("event","weekly_arcade"))[:32]
+    try: score=max(0,min(1000000,int(payload.get("score",0))))
+    except (TypeError,ValueError): return jsonify({"error":"Invalid score."}),400
+    if not re.fullmatch(r"[a-z0-9_-]{3,32}",event): return jsonify({"error":"Invalid event."}),400
+    with db() as conn:
+        conn.execute("""INSERT INTO tournament_scores(user_id,event_key,score) VALUES(?,?,?)
+            ON CONFLICT(user_id,event_key) DO UPDATE SET score=MAX(score,excluded.score),updated_at=CURRENT_TIMESTAMP""",(uid,event,score))
+        rows=conn.execute("""SELECT u.username,t.score FROM tournament_scores t JOIN users u ON u.id=t.user_id
+            WHERE t.event_key=? ORDER BY t.score DESC LIMIT 20""",(event,)).fetchall()
+    return jsonify({"ok":True,"leaderboard":[dict(r) for r in rows]})
 
 
 @app.route("/play/<game_id>")
