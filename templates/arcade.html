@@ -56,6 +56,18 @@
       </section>
     </div>
     <p class="arcade-footnote">These mini-games are built into this website and run in your browser.</p>
+    <section class="custom-games" id="custom-games">
+      <div class="custom-games-heading"><div><div class="eyebrow">ORIGINAL ARCADE EXPERIENCES</div><h2>BUILT TO <em>PLAY.</em></h2><p>Four custom-made games with real gameplay, controls, scoring, and progression.</p></div><span class="custom-games-tag">4 FULL GAMES</span></div>
+      <div class="custom-game-grid">
+        <button class="custom-game-card" data-custom-game="racer"><span class="custom-game-art racer-art">🏎️</span><span class="custom-game-info"><b>Street Racer</b><small>Dodge traffic, collect coins, and survive as the road gets faster.</small><i>DRIVING · ARCADE</i></span></button>
+        <button class="custom-game-card" data-custom-game="space"><span class="custom-game-art space-art">🚀</span><span class="custom-game-info"><b>Space Defender</b><small>Pilot your ship, blast enemy waves, and protect your base.</small><i>SHOOTER · ACTION</i></span></button>
+        <button class="custom-game-card" data-custom-game="dungeon"><span class="custom-game-art dungeon-art">⚔️</span><span class="custom-game-info"><b>Dungeon Run</b><small>Explore rooms, fight monsters, collect keys, and escape.</small><i>ADVENTURE · RPG</i></span></button>
+        <button class="custom-game-card" data-custom-game="hoops"><span class="custom-game-art hoops-art">🏀</span><span class="custom-game-info"><b>Hoop Dreams</b><small>Set your angle and power, then sink shots for a high score.</small><i>SPORTS · SKILL</i></span></button>
+      </div>
+    </section>
+    <div class="custom-game-modal" id="customGameModal" hidden role="dialog" aria-modal="true" aria-labelledby="customGameTitle">
+      <div class="custom-game-window"><button class="custom-close" id="customGameClose" aria-label="Close game">×</button><div class="custom-modal-head"><div><div class="eyebrow">INTERNETISGAMES12 ORIGINAL</div><h2 id="customGameTitle">Game</h2><p id="customGameHelp">Controls</p></div><div class="custom-score"><small>SCORE</small><strong id="customGameScore">0</strong></div></div><canvas id="customGameCanvas" width="720" height="420"></canvas><div class="custom-game-controls"><div class="custom-touch-pad"><button data-custom-key="ArrowUp">▲</button><div><button data-custom-key="ArrowLeft">◀</button><button data-custom-key="ArrowDown">▼</button><button data-custom-key="ArrowRight">▶</button></div></div><button class="custom-action" id="customGameAction">ACTION</button><button class="custom-restart" id="customGameRestart">↻ Restart</button></div><p class="custom-game-status" id="customGameStatus">Ready to play.</p></div>
+    </div>
     <section class="game-explorer" id="all-games">
     <div class="explorer-head"><div><div class="eyebrow">THE BIG GAME LIBRARY</div><h2>200 <em>playable challenges.</em></h2><p>Ten original game styles, twenty challenge modes each. Play right here in your browser.</p></div><div class="explorer-count"><strong id="gameCount">200</strong><span>CHALLENGES<br>READY</span></div></div>
     <div class="explorer-tools"><label class="library-search">⌕ <input id="librarySearch" type="search" placeholder="Find a game..." autocomplete="off"></label><div class="library-categories" id="libraryCategories"><button class="library-filter active" data-filter="all">All</button><button class="library-filter" data-filter="Puzzle">Puzzle</button><button class="library-filter" data-filter="Brain">Brain</button><button class="library-filter" data-filter="Action">Action</button><button class="library-filter" data-filter="Skill">Skill</button></div></div>
