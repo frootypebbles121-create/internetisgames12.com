@@ -54,6 +54,10 @@ def home():
 def arcade():
     return render_template("arcade.html")
 
+@app.route("/hub")
+def software_hub():
+    return render_template("hub.html")
+
 @app.route("/play/<game_id>")
 def play_game(game_id):
     if not re.fullmatch(r"[0-9]{1,20}", game_id):
