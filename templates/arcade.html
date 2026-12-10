@@ -57,7 +57,7 @@
     </div>
     <p class="arcade-footnote">These mini-games are built into this website and run in your browser.</p>
     <section class="custom-games" id="custom-games">
-      <div class="custom-games-heading"><div><div class="eyebrow">ORIGINAL ARCADE EXPERIENCES</div><h2>BUILT TO <em>PLAY.</em></h2><p>Nine custom-made games with real gameplay, keyboard controls, scoring, and progression.</p></div><span class="custom-games-tag">9 FULL GAMES</span></div>
+      <div class="custom-games-heading"><div><div class="eyebrow">ORIGINAL ARCADE EXPERIENCES</div><h2>BUILT TO <em>PLAY.</em></h2><p>Twelve custom-made games with physics, enemy AI, keyboard controls, scoring, and progression.</p></div><span class="custom-games-tag">12 FULL GAMES</span></div>
       <div class="custom-category-bar" id="customGameCategories" aria-label="Filter games by category"><button class="custom-category active" data-custom-filter="all">All games</button><button class="custom-category" data-custom-filter="Action">Action</button><button class="custom-category" data-custom-filter="Adventure">Adventure</button><button class="custom-category" data-custom-filter="Sports">Sports</button><button class="custom-category" data-custom-filter="Puzzle">Puzzle</button><button class="custom-category" data-custom-filter="Skill">Skill</button><button class="custom-category" data-custom-filter="Racing">Racing</button><button class="custom-category" data-custom-filter="Shooter">Shooter</button></div><div class="custom-game-grid">
         <button class="custom-game-card" data-custom-game="racer" data-category="Racing"><span class="custom-game-art racer-art">🏎️</span><span class="custom-game-info"><b>Street Racer</b><small>Dodge traffic, collect coins, and survive as the road gets faster.</small><i>DRIVING · ARCADE</i></span></button>
         <button class="custom-game-card" data-custom-game="space" data-category="Shooter"><span class="custom-game-art space-art">🚀</span><span class="custom-game-info"><b>Space Defender</b><small>Pilot your ship, blast enemy waves, and protect your base.</small><i>SHOOTER · ACTION</i></span></button>
@@ -68,6 +68,9 @@
         <button class="custom-game-card" data-custom-game="tank" data-category="Action"><span class="custom-game-art space-art">🛡️</span><span class="custom-game-info"><b>Tank Arena</b><small>Drive your tank, aim, blast enemy tanks, and survive the arena.</small><i>COMBAT · ACTION</i></span></button>
         <button class="custom-game-card" data-custom-game="flappy" data-category="Skill"><span class="custom-game-art racer-art">🐤</span><span class="custom-game-info"><b>Sky Hopper</b><small>Flap through the gaps, avoid the pipes, and beat your best score.</small><i>SKILL · ENDLESS</i></span></button>
         <button class="custom-game-card" data-custom-game="geometry" data-category="Action"><span class="custom-game-art space-art">🔺</span><span class="custom-game-info"><b>Geometry Dash</b><small>Jump over spikes and blocks, hit the rhythm, and chase your best distance.</small><i>RHYTHM · PLATFORMER</i></span></button>
+        <button class="custom-game-card" data-custom-game="drift" data-category="Racing"><span class="custom-game-art racer-art">🏁</span><span class="custom-game-info"><b>Drift Circuit</b><small>Drive a race circuit with acceleration, braking, steering, and handbrake drifting.</small><i>DRIVING · PHYSICS</i></span></button>
+        <button class="custom-game-card" data-custom-game="zombie" data-category="Shooter"><span class="custom-game-art dungeon-art">🧟</span><span class="custom-game-info"><b>Zombie Survival</b><small>Fight off growing waves of zombies, dodge the horde, and survive.</small><i>SURVIVAL · SHOOTER</i></span></button>
+        <button class="custom-game-card" data-custom-game="soccer" data-category="Sports"><span class="custom-game-art hoops-art">⚽</span><span class="custom-game-info"><b>Penalty Pro</b><small>Control shot angle and power to beat a moving goalkeeper.</small><i>SPORTS · PHYSICS</i></span></button>
       </div>
     </section>
     <div class="custom-game-modal" id="customGameModal" hidden role="dialog" aria-modal="true" aria-labelledby="customGameTitle">
@@ -82,6 +85,6 @@
 </main>
   <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Made for fun. Keep playing.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
   <script src="{{ url_for('static', filename='game-library.js') }}?v=20261210-4" defer></script>
-  <script src="{{ url_for('static', filename='custom-games.js') }}?v=20261210-3" defer></script>
+  <script src="{{ url_for('static', filename='custom-games.js') }}?v=20261210-4" defer></script>
 </body>
 </html>
