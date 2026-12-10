@@ -182,6 +182,36 @@ def put_saves():
     return jsonify({"ok": True})
 
 
+
+@app.get("/api/leaderboard")
+def leaderboard():
+    """Return only public gamer stats; never expose passwords or private save contents."""
+    rows = []
+    with db() as conn:
+        records = conn.execute(
+            "SELECT users.username, user_saves.data FROM users "
+            "LEFT JOIN user_saves ON users.id = user_saves.user_id"
+        ).fetchall()
+    for record in records:
+        try:
+            saves = json.loads(record["data"] or "{}")
+            raw_profile = saves.get("iig12_hub_profile", "{}")
+            profile = json.loads(raw_profile) if isinstance(raw_profile, str) else raw_profile
+            if not isinstance(profile, dict):
+                profile = {}
+        except (TypeError, ValueError, json.JSONDecodeError):
+            profile = {}
+        xp = max(0, min(10000000, int(profile.get("xp", 0) or 0)))
+        rows.append({
+            "username": str(profile.get("tag") or record["username"])[:20],
+            "level": 1 + xp // 100,
+            "xp": xp,
+            "avatar": str(profile.get("avatar") or "👾")[:8],
+        })
+    rows.sort(key=lambda item: (item["xp"], item["level"]), reverse=True)
+    return jsonify({"players": rows[:50]})
+
+
 @app.route("/play/<game_id>")
 def play_game(game_id):
     if not re.fullmatch(r"[0-9]{1,20}", game_id):
