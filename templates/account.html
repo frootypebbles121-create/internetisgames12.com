@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Create account' if mode == 'register' else 'Log in' }} — internetisgames12.com</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='account.css') }}">
+</head>
+<body>
+  <main class="account-wrap">
+    <a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
+    <section class="account-card">
+      <div class="eyebrow">PLAYER ACCOUNT</div>
+      <h1>{{ 'CREATE YOUR' if mode == 'register' else 'WELCOME' }} <em>{{ 'ACCOUNT.' if mode == 'register' else 'BACK.' }}</em></h1>
+      <p>Sign in to keep your gamer profile, notes, XP, and saved progress with your account.</p>
+      {% if error %}<div class="account-error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ url_for('account') }}">
+        <input type="hidden" name="mode" value="{{ 'register' if mode == 'register' else 'login' }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <label for="username">USERNAME</label>
+        <input id="username" name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required placeholder="Your gamer username">
+        <label for="password">PASSWORD</label>
+        <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required placeholder="At least 8 characters">
+        <button class="account-submit" type="submit">{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+      </form>
+      <p class="account-switch">{% if mode == 'register' %}Already have an account? <a href="{{ url_for('account', mode='login', next=next_url) }}">Log in</a>{% else %}New here? <a href="{{ url_for('account', mode='register', next=next_url) }}">Create an account</a>{% endif %}</p>
+      <a class="back-link" href="/">← Back to website</a>
+    </section>
+    <small class="account-note">Use a unique password. Never reuse your school or personal account password.</small>
+  </main>
+</body>
+</html>
