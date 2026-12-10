@@ -71,9 +71,9 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   // Daily quests; claim each completed quest once per local calendar day
   const todayKey=new Date().toLocaleDateString('en-CA'),questKey='iig12_quests_'+todayKey;
   let quests=read(questKey,[]);
-  function drawQuests(){$('input[data-quest]').forEach(box=>box.checked=quests.includes(box.dataset.quest));$('questXp').textContent=(quests.length*10)+' / 30';$('questStatus').textContent=quests.length===3?'All daily quests complete!':'Complete quests to earn up to 30 XP.'}
-  function $(selector){return Array.from(document.querySelectorAll(selector))}
-  $('input[data-quest]').forEach(box=>box.addEventListener('change',()=>{if(box.checked&&!quests.includes(box.dataset.quest)){quests.push(box.dataset.quest);profile.xp=(Number(profile.xp)||0)+10;write('iig12_hub_profile',profile);renderProfile()}else if(!box.checked){box.checked=true}write(questKey,quests);drawQuests()}));
+  function drawQuests(){questBoxes().forEach(box=>box.checked=quests.includes(box.dataset.quest));$('questXp').textContent=(quests.length*10)+' / 30';$('questStatus').textContent=quests.length===3?'All daily quests complete!':'Complete quests to earn up to 30 XP.'}
+  function questBoxes(){return Array.from(document.querySelectorAll('input[data-quest]'))}
+  questBoxes().forEach(box=>box.addEventListener('change',()=>{if(box.checked&&!quests.includes(box.dataset.quest)){quests.push(box.dataset.quest);profile.xp=(Number(profile.xp)||0)+10;write('iig12_hub_profile',profile);renderProfile()}else if(!box.checked){box.checked=true}write(questKey,quests);drawQuests()}));
   $('resetQuests').addEventListener('click',()=>{$('questStatus').textContent='Your daily quests refresh automatically tomorrow.'});
   drawQuests();
 
