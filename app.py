@@ -50,6 +50,10 @@ def home():
     categories = sorted({g["category"] for g in games})
     return render_template("index.html", games=games, categories=categories)
 
+@app.route("/arcade")
+def arcade():
+    return render_template("arcade.html")
+
 @app.route("/play/<game_id>")
 def play_game(game_id):
     if not re.fullmatch(r"[0-9]{1,20}", game_id):
