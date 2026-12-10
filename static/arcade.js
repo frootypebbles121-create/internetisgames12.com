@@ -21,8 +21,8 @@
   function drawSnake() {
     ctx.fillStyle = "#0d1118"; ctx.fillRect(0,0,400,400);
     ctx.strokeStyle = "#171e29"; for(let i=0;i<=20;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,400);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(400,i*cell);ctx.stroke();}
-    ctx.fillStyle = "#ff405b"; ctx.beginPath(); ctx.arc(food.x*cell+10,food.y*cell+10,7,0,Math.PI*2); ctx.fill();
-    snake.forEach((part,i)=>{ctx.fillStyle=i===0?"#ff7184":"#55d6a0";ctx.fillRect(part.x*cell+2,part.y*cell+2,16,16);});
+    const fx=food.x*cell+10,fy=food.y*cell+10;ctx.save();ctx.shadowColor="#ff405b";ctx.shadowBlur=18;const fg=ctx.createRadialGradient(fx-2,fy-3,1,fx,fy,9);fg.addColorStop(0,"#fff1f3");fg.addColorStop(.35,"#ff7184");fg.addColorStop(1,"#c91f42");ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,8,0,Math.PI*2);ctx.fill();ctx.restore();
+    snake.forEach((part,i)=>{const x=part.x*cell+2,y=part.y*cell+2;const g=ctx.createLinearGradient(x,y,x+16,y+16);g.addColorStop(0,i===0?"#c8fff0":"#8dffd0");g.addColorStop(.45,i===0?"#23c98b":"#36a979");g.addColorStop(1,i===0?"#087b59":"#176a4d");ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,16,16,5);ctx.fill();ctx.fillStyle="#ffffff35";ctx.fillRect(x+3,y+3,10,2);if(i===0){ctx.fillStyle="#082b25";const ex=snakeDir.x===1?x+12:snakeDir.x===-1?x+4:x+5,ey=snakeDir.y===1?y+12:snakeDir.y===-1?y+4:y+5;ctx.beginPath();ctx.arc(ex,ey,1.5,0,Math.PI*2);ctx.arc(ex+(snakeDir.x?0:6),ey+(snakeDir.y?0:6),1.5,0,Math.PI*2);ctx.fill();}});
     if(!snakeRunning){ctx.fillStyle="#ffffff";ctx.font="bold 18px Manrope,Arial";ctx.textAlign="center";ctx.fillText("PRESS START TO PLAY",200,215);}
     if(snakePaused){ctx.fillStyle="#ffffff";ctx.font="bold 22px Manrope,Arial";ctx.textAlign="center";ctx.fillText("PAUSED",200,215);}
   }
