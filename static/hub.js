@@ -46,4 +46,35 @@ const colors=['colorOne','colorTwo','colorThree','colorFour'];
 function renderPalette(){const values=colors.map((id,i)=>{const v=$(id).value.toUpperCase();$('hex'+['One','Two','Three','Four'][i]).textContent=v;return v});$('palettePreview').style.background='linear-gradient(90deg,'+values.map((v,i)=>v+' '+(i*25)+'% '+((i+1)*25)+'%').join(',')+')';return values}
 colors.forEach(id=>$(id).addEventListener('input',renderPalette));renderPalette();
 $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().join(', ');try{await navigator.clipboard.writeText(value);$('paletteStatus').textContent='Palette copied!'}catch{$('paletteStatus').textContent=value}});
+
+  // Random arcade game picker
+  const gameChoices=['Street Racer','Space Defender','Dungeon Run','Hoop Dreams','Neon Platformer','Brick Breaker','Tank Arena','Sky Hopper','Geometry Dash'];
+  $('pickGame').addEventListener('click',()=>{$('pickerResult').textContent=gameChoices[Math.floor(Math.random()*gameChoices.length)];$('pickerResult').classList.add('picked')});
+
+  // Session timer
+  let sessionElapsed=0,sessionStarted=0,sessionInterval=null;
+  function drawSession(){const total=sessionElapsed+(sessionStarted?Date.now()-sessionStarted:0);const s=Math.floor(total/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;$('sessionClock').textContent=[h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')}
+  $('sessionStart').addEventListener('click',()=>{if(sessionStarted)return;sessionStarted=Date.now();sessionInterval=setInterval(drawSession,250);$('sessionStatus').textContent='Session running.'});
+  $('sessionPause').addEventListener('click',()=>{if(!sessionStarted)return;sessionElapsed+=Date.now()-sessionStarted;sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Session paused.'});
+  $('sessionReset').addEventListener('click',()=>{sessionElapsed=0;sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Timer reset.'});
+
+  // Browser-generated arcade tones
+  let audioContext;
+  function playTone(kind){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('soundStatus').textContent='Audio is not supported in this browser.';return}audioContext=audioContext||new AC();if(audioContext.state==='suspended')audioContext.resume();const now=audioContext.currentTime;const notes={coin:[660,990],laser:[520,180],power:[330,660,990],win:[523,659,784,1047]}[kind]||[440];notes.forEach((freq,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=kind==='laser'?'sawtooth':'sine';osc.frequency.setValueAtTime(freq,now+i*.11);gain.gain.setValueAtTime(.0001,now+i*.11);gain.gain.exponentialRampToValueAtTime(.12,now+i*.11+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.11+.12);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+i*.11);osc.stop(now+i*.11+.14)});$('soundStatus').textContent='Playing '+kind+' sound.'}
+  document.querySelectorAll('[data-tone]').forEach(b=>b.addEventListener('click',()=>playTone(b.dataset.tone)));
+
+  // Crosshair preview designer
+  function drawCrosshair(){const size=Number($('crosshairSize').value),thick=Number($('crosshairThickness').value),color=$('crosshairColor').value;const mark=$('crosshairPreview');mark.style.fontSize=size+'px';mark.style.fontWeight='900';mark.style.color=color;mark.style.webkitTextStroke=thick*.12+'px '+color;mark.style.textShadow='0 0 8px '+color}
+  ['crosshairSize','crosshairThickness','crosshairColor'].forEach(id=>$(id).addEventListener('input',drawCrosshair));drawCrosshair();
+  $('copyCrosshair').addEventListener('click',async()=>{const settings='Size: '+$('crosshairSize').value+'px | Thickness: '+$('crosshairThickness').value+' | Color: '+$('crosshairColor').value;try{await navigator.clipboard.writeText(settings);$('crosshairStatus').textContent='Settings copied.'}catch{$('crosshairStatus').textContent=settings}});
+
+  // Daily quests; claim each completed quest once per local calendar day
+  const todayKey=new Date().toLocaleDateString('en-CA'),questKey='iig12_quests_'+todayKey;
+  let quests=read(questKey,[]);
+  function drawQuests(){$('input[data-quest]').forEach(box=>box.checked=quests.includes(box.dataset.quest));$('questXp').textContent=(quests.length*10)+' / 30';$('questStatus').textContent=quests.length===3?'All daily quests complete!':'Complete quests to earn up to 30 XP.'}
+  function $(selector){return Array.from(document.querySelectorAll(selector))}
+  $('input[data-quest]').forEach(box=>box.addEventListener('change',()=>{if(box.checked&&!quests.includes(box.dataset.quest)){quests.push(box.dataset.quest);profile.xp=(Number(profile.xp)||0)+10;write('iig12_hub_profile',profile);renderProfile()}else if(!box.checked){box.checked=true}write(questKey,quests);drawQuests()}));
+  $('resetQuests').addEventListener('click',()=>{$('questStatus').textContent='Your daily quests refresh automatically tomorrow.'});
+  drawQuests();
+
 })();
