@@ -54,8 +54,8 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   // Session timer
   let sessionElapsed=0,sessionStarted=0,sessionInterval=null;
   function drawSession(){const total=sessionElapsed+(sessionStarted?Date.now()-sessionStarted:0);const s=Math.floor(total/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;$('sessionClock').textContent=[h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')}
-  $('sessionStart').addEventListener('click',()=>{if(sessionStarted)return;sessionStarted=Date.now();sessionInterval=setInterval(drawSession,250);$('sessionStatus').textContent='Session running.'});
-  $('sessionPause').addEventListener('click',()=>{if(!sessionStarted)return;sessionElapsed+=Date.now()-sessionStarted;sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Session paused.'});
+  $('sessionStart').addEventListener('click',()=>{if(sessionStarted)return;sessionStarted=Date.now();profileStats.sessions=(profileStats.sessions||0)+1;write('iig12_stats',profileStats);if(typeof drawStats==='function')drawStats();sessionInterval=setInterval(drawSession,250);$('sessionStatus').textContent='Session running.'});
+  $('sessionPause').addEventListener('click',()=>{if(!sessionStarted)return;sessionElapsed+=Date.now()-sessionStarted;profileStats.minutes=Math.floor((Number(profileStats.minutes)||0)+(Date.now()-sessionStarted)/60000);write('iig12_stats',profileStats);if(typeof drawStats==='function')drawStats();sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Session paused.'});
   $('sessionReset').addEventListener('click',()=>{sessionElapsed=0;sessionStarted=0;clearInterval(sessionInterval);drawSession();$('sessionStatus').textContent='Timer reset.'});
 
   // Browser-generated arcade tones
@@ -118,8 +118,6 @@ $('copyPalette').addEventListener('click',async()=>{const value=renderPalette().
   function musicTick(){if(!musicCtx)return;const notes=[130.81,164.81,196,261.63],freq=notes[Math.floor(Math.random()*notes.length)],osc=musicCtx.createOscillator(),gain=musicCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,musicCtx.currentTime);gain.gain.linearRampToValueAtTime(Number($('musicVolume').value)/1000,musicCtx.currentTime+.2);gain.gain.exponentialRampToValueAtTime(.0001,musicCtx.currentTime+1.8);osc.connect(gain);gain.connect(musicCtx.destination);osc.start();osc.stop(musicCtx.currentTime+1.9);musicNodes.push(osc);musicNodes=musicNodes.slice(-8);}
   $('musicToggle').addEventListener('click',()=>{if(musicOn){musicStop();return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('musicStatus').textContent='Audio unavailable in this browser.';return;}musicCtx=musicCtx||new AC();musicCtx.resume();musicOn=true;$('musicToggle').textContent='Ⅱ Pause music';$('musicStatus').textContent='Playing original ambient tones.';musicTick();musicTimer=setInterval(musicTick,650);});
   $('musicVolume').addEventListener('input',()=>{if(musicOn){musicStop();$('musicToggle').click();}});
-  $('sessionStart').addEventListener('click',()=>{if(!sessionStarted){profileStats.sessions=(profileStats.sessions||0)+1;write('iig12_stats',profileStats);drawStats();}});
-  $('sessionPause').addEventListener('click',()=>{profileStats.minutes=Math.floor((Number(profileStats.minutes)||0)+Math.max(0,sessionElapsed)/60000);write('iig12_stats',profileStats);drawStats();});
   window.addEventListener('iig12:played',e=>{const name=String(e.detail||'').slice(0,50);if(!name)return;recent=[name,...recent.filter(x=>x!==name)].slice(0,12);write('iig12_recent',recent);renderSavedGames();renderAchievements();});
 
   // Sync this browser's game/profile saves to the signed-in account.
