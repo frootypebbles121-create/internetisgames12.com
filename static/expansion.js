@@ -39,4 +39,39 @@
  document.querySelectorAll("input[data-quest]").forEach(box=>box.addEventListener("change",()=>{if(box.checked){setCoins(getCoins()+5)}}));
  // Claim-practice button grants modest, capped daily rewards.
  $("practiceXp")?.addEventListener("click",()=>{const key="iig12_practice_claim_"+new Date().toISOString().slice(0,10);if(localStorage.getItem(key))return;localStorage.setItem(key,"1");setCoins(getCoins()+5)});
+
+ // Gaming setup planner: saved locally per game/platform and exportable as text.
+ const setupKey="iig12_setup_plans";
+ let setupPlans=read(setupKey,{});
+ const setupGame=$("setupGame"), setupPlatform=$("setupPlatform");
+ function setupId(){return (setupGame?.value||"General setup")+"::"+(setupPlatform?.value||"PlayStation")}
+ function currentSetup(){return setupPlans[setupId()]||[]}
+ function saveSetup(){setupPlans[setupId()]=currentSetup();write(setupKey,setupPlans)}
+ function drawSetup(){
+   if(!$("setupList"))return;
+   const items=currentSetup();
+   $("setupList").innerHTML=items.map((item,i)=>'<label class="setup-entry"><input type="checkbox" data-setup-done="'+i+'" '+(item.done?"checked":"")+'><span class="'+(item.done?"is-done":"")+'">'+safe(item.name)+'</span><button type="button" class="hub-button" data-setup-delete="'+i+'">Remove</button></label>').join("")||'<p class="tool-feedback">No gear added yet. Start your checklist above.</p>';
+ }
+ $("setupAdd")?.addEventListener("click",()=>{
+   const name=$("setupItem").value.trim();if(!name){$("setupStatus").textContent="Type an item first.";return}
+   const items=currentSetup();if(items.length>=40){$("setupStatus").textContent="This list is full (40 items).";return}
+   items.push({name,done:false});saveSetup();$("setupItem").value="";drawSetup();$("setupStatus").textContent="Item added and saved.";
+ });
+ $("setupItem")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("setupAdd").click()});
+ $("setupList")?.addEventListener("change",e=>{
+   const box=e.target.closest("[data-setup-done]");if(!box)return;
+   const items=currentSetup(),i=Number(box.dataset.setupDone);if(items[i])items[i].done=box.checked;saveSetup();drawSetup();
+ });
+ $("setupList")?.addEventListener("click",e=>{
+   const b=e.target.closest("[data-setup-delete]");if(!b)return;
+   const items=currentSetup();items.splice(Number(b.dataset.setupDelete),1);saveSetup();drawSetup();
+ });
+ [setupGame,setupPlatform].forEach(el=>el?.addEventListener("change",drawSetup));
+ $("setupClear")?.addEventListener("click",()=>{setupPlans[setupId()]=[];write(setupKey,setupPlans);drawSetup();$("setupStatus").textContent="Current checklist cleared."});
+ $("setupCopy")?.addEventListener("click",async()=>{
+   const list=currentSetup(),textOut="Gaming setup — "+setupGame.value+" / "+setupPlatform.value+"\n"+list.map(x=>(x.done?"[x] ":"[ ] ")+x.name).join("\n");
+   try{await navigator.clipboard.writeText(textOut);$("setupStatus").textContent="Checklist copied."}
+   catch{$("setupStatus").textContent="Copy isn't available in this browser. You can still view your checklist here."}
+ });
+ drawSetup();
 })();
