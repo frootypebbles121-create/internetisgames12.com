@@ -100,11 +100,11 @@ def safe_next(value, fallback="/hub"):
 @app.after_request
 def security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; "
-        "base-uri 'self'; frame-ancestors 'none'"
+        "base-uri 'self'; frame-ancestors 'self'"
     )
     return response
 
