@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/" aria-label="internetisgames12.com home">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
-    <nav><a href="#games">Roblox games</a><a href="/arcade">Built-in arcade</a><a href="/hub">Command center</a><a href="#about">About</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
+    <nav><a href="#games">Roblox games</a><a href="/arcade">Built-in arcade</a><a href="/hub">Command center</a><a href="/os">CART3R OS</a><a href="#about">About</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
     <a class="header-cta" href="/arcade">Play arcade <span>↗</span></a>
   </header>
 
