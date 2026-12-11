@@ -124,6 +124,11 @@ def software_hub():
     return render_template("hub.html")
 
 
+@app.route("/os")
+def cart3r_os():
+    return render_template("cart3r_os.html")
+
+
 @app.route("/account", methods=["GET", "POST"])
 def account():
     mode = request.args.get("mode", "login")
