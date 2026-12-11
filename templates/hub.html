@@ -15,7 +15,7 @@
 <body class="arcade-page hub-page">
   <header class="site-header">
     <a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
-    <nav><a href="/">Home</a><a href="/arcade">Arcade</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
+    <nav><a href="/">Home</a><a href="/arcade">Arcade</a><a href="/os">CART3R OS</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
     <a class="header-cta" href="/arcade">Back to games <span>↗</span></a>
   </header>
   <main class="hub-main">
@@ -33,6 +33,16 @@
       <button class="hub-button" id="practiceXp">Claim practice XP</button>
     </section>
 
+
+    <section class="hub-extra-heading"><div class="eyebrow">BUILT-IN DESKTOP</div><h2>YOUR <em>SOFTWARE CENTER.</em></h2></section>
+    <section class="hub-grid">
+      <article class="hub-card" style="grid-column:1/-1">
+        <div class="tool-kicker">CART3R OS / WEB DESKTOP</div>
+        <h2>🖥️ CART3R OS</h2>
+        <p>Open your built-in desktop with Files, Notes, Code Studio, Terminal, Calculator, Settings, and Arcade. No downloads or installs required.</p>
+        <div class="tool-row"><a class="hub-button primary" href="/os">Launch CART3R OS ↗</a><span class="tool-feedback">Runs right inside internetisgames12.com.</span></div>
+      </article>
+    </section>
     <section class="command-grid">
       <article class="hub-card gamer-profile-card">
         <div class="tool-kicker">PLAYER IDENTITY / ACCOUNT PROFILE</div><h2>🪪 Gamer Profile</h2>
