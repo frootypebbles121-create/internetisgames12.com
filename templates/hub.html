@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261210-compat1">
   <link rel="stylesheet" href="{{ url_for('static', filename='hub.css') }}?v=20261210-3">
   <script src="{{ url_for('static', filename='hub.js') }}?v=20261210-3" defer></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='expansion.css') }}?v=1">
-  <script src="{{ url_for('static', filename='expansion.js') }}?v=1" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='expansion.css') }}?v=2">
+  <script src="{{ url_for('static', filename='expansion.js') }}?v=2" defer></script>
 </head>
 <body class="arcade-page hub-page">
   <header class="site-header">
@@ -138,6 +138,21 @@ button { background: #ff405b; color: white; border: 0; padding: 12px 20px; borde
       <article class="hub-card"><div class="tool-kicker">17 / THEMES + CONTROLS</div><h2>🎨 Themes & Controller Test</h2><p>Choose a site accent and test controller or keyboard input.</p><div class="theme-options"><button class="hub-button" data-theme="#d93655">Crimson</button><button class="hub-button" data-theme="#7b61ff">Violet</button><button class="hub-button" data-theme="#159f83">Emerald</button><button class="hub-button" data-theme="#2389d9">Blue</button></div><div class="controller-test" id="controllerTest" tabindex="0">Press a controller button or keyboard key.</div><p class="tool-feedback">Controller support depends on your browser and device.</p></article>
       <article class="hub-card"><div class="tool-kicker">18 / ADMIN + SAFETY</div><h2>🛡️ Admin & Safety</h2><p>Messaging is friend-only and length-limited. Admin access must be configured privately on the hosting service.</p><p class="tool-feedback">Set ADMIN_USERNAME in your hosting environment to enable this protected dashboard.</p><button class="hub-button" id="loadAdmin">Check admin access</button><div id="adminOverview" class="social-list"></div></article>
     </section>
+    <section class="hub-extra-heading"><div class="eyebrow">CUSTOMIZE YOUR SETUP</div><h2>GAMING <em>SETUP BUILDER.</em></h2></section>
+    <section class="hub-grid">
+      <article class="hub-card setup-builder">
+        <div class="tool-kicker">19 / SETUP PLANNER</div><h2>🛠️ Gaming Setup Builder</h2>
+        <p>Plan your gear for each game, track what you already have, and copy your checklist.</p>
+        <label class="editor-label" for="setupGame">GAME</label>
+        <select id="setupGame"><option>Fortnite</option><option>Minecraft</option><option>Roblox</option><option>Call of Duty</option><option>Rocket League</option><option>General setup</option></select>
+        <label class="editor-label" for="setupPlatform">PLATFORM</label>
+        <select id="setupPlatform"><option>PlayStation</option><option>PC</option><option>Xbox</option><option>Mobile</option><option>Chromebook</option></select>
+        <div class="setup-add"><input id="setupItem" maxlength="60" placeholder="Add gear (e.g. headset, mouse pad)"><button class="hub-button primary" id="setupAdd">Add item</button></div>
+        <div id="setupList" class="setup-list" aria-live="polite"></div>
+        <div class="tool-row"><button class="hub-button" id="setupCopy">Copy checklist</button><button class="hub-button" id="setupClear">Clear list</button><span class="tool-feedback" id="setupStatus">Saved on this device.</span></div>
+      </article>
+    </section>
+
     <section class="hub-bottom"><div><div class="eyebrow">NEXT LEVEL</div><h2>Ready to <em>play?</em></h2><p>Jump back into the custom arcade and keep your streak going.</p></div><a class="hub-button primary" href="/arcade">Explore the arcade →</a></section>
   </main>
   <footer><a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a><p>Your games. Your tools. Your space.</p><span>© 2026 INTERNETISGAMES12.COM</span></footer>
