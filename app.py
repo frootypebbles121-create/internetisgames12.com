@@ -365,5 +365,106 @@ def not_found(error):
     return render_template("404.html"), 404
 
 
+# CART3R BOOST marketplace: service listings and order requests; no payment processing.
+def init_boost_db():
+    with db() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS boost_listings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            seller_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            game TEXT NOT NULL, service_type TEXT NOT NULL, title TEXT NOT NULL,
+            description TEXT NOT NULL, price_cents INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS boost_orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            listing_id INTEGER NOT NULL REFERENCES boost_listings(id) ON DELETE CASCADE,
+            buyer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'requested',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )""")
+
+init_boost_db()
+
+
+@app.get("/boost")
+def cart3r_boost():
+    return render_template("boost.html", username=session.get("username"))
+
+
+@app.get("/api/boost/listings")
+def boost_listings():
+    init_boost_db()
+    game, service = request.args.get("game", "").strip(), request.args.get("service", "").strip()
+    sql = """SELECT l.id,l.game,l.service_type,l.title,l.description,l.price_cents,
+                    l.created_at,u.username AS seller
+             FROM boost_listings l JOIN users u ON u.id=l.seller_id"""
+    clauses, params = [], []
+    if game: clauses.append("l.game=?"); params.append(game)
+    if service: clauses.append("l.service_type=?"); params.append(service)
+    if clauses: sql += " WHERE " + " AND ".join(clauses)
+    sql += " ORDER BY l.created_at DESC LIMIT 100"
+    with db() as conn: rows = conn.execute(sql, params).fetchall()
+    return jsonify({"listings": [dict(row) for row in rows]})
+
+
+@app.post("/api/boost/listings")
+def create_boost_listing():
+    uid = session.get("user_id")
+    if not uid: return jsonify({"error": "Log in to create a listing."}), 401
+    p = request.get_json(silent=True) or {}
+    game, service = str(p.get("game", "")).strip(), str(p.get("service_type", "")).strip()
+    title, desc = str(p.get("title", "")).strip(), str(p.get("description", "")).strip()
+    try: cents = int(round(float(p.get("price", 0)) * 100))
+    except (TypeError, ValueError): return jsonify({"error": "Enter a valid price."}), 400
+    games = {"Fortnite", "Minecraft", "Roblox", "Call of Duty", "Rocket League"}
+    services = {"Rank coaching", "Level progression", "Item farming help"}
+    if game not in games or service not in services:
+        return jsonify({"error": "Choose a supported game and service."}), 400
+    if not 5 <= len(title) <= 70 or not 20 <= len(desc) <= 600:
+        return jsonify({"error": "Title must be 5–70 characters; description 20–600."}), 400
+    if not 100 <= cents <= 10000: return jsonify({"error": "Price must be $1–$100."}), 400
+    blocked = ("account login", "account sharing", "cheat", "hack", "bot", "stolen")
+    if any(x in (title + " " + desc).lower() for x in blocked):
+        return jsonify({"error": "No account access, cheats, hacks, bots, or stolen items."}), 400
+    init_boost_db()
+    with db() as conn:
+        cur = conn.execute("""INSERT INTO boost_listings
+            (seller_id,game,service_type,title,description,price_cents)
+            VALUES(?,?,?,?,?,?)""", (uid,game,service,title,desc,cents))
+    return jsonify({"ok": True, "id": cur.lastrowid})
+
+
+@app.post("/api/boost/orders")
+def request_boost_order():
+    uid = session.get("user_id")
+    if not uid: return jsonify({"error": "Log in to request a service."}), 401
+    p = request.get_json(silent=True) or {}
+    try: lid = int(p.get("listing_id", 0))
+    except (TypeError, ValueError): return jsonify({"error": "Invalid listing."}), 400
+    note = str(p.get("note", "")).strip()[:300]
+    init_boost_db()
+    with db() as conn:
+        listing = conn.execute("SELECT seller_id FROM boost_listings WHERE id=?", (lid,)).fetchone()
+        if not listing: return jsonify({"error": "Listing not found."}), 404
+        if listing["seller_id"] == uid: return jsonify({"error": "You cannot request your own listing."}), 400
+        cur = conn.execute("INSERT INTO boost_orders(listing_id,buyer_id,note) VALUES(?,?,?)", (lid,uid,note))
+    return jsonify({"ok": True, "order_id": cur.lastrowid,
+                    "message": "Request sent. This is not a payment or confirmed booking."})
+
+
+@app.get("/api/boost/orders")
+def my_boost_orders():
+    uid = session.get("user_id")
+    if not uid: return jsonify({"error": "Log in to view requests."}), 401
+    init_boost_db()
+    with db() as conn:
+        rows = conn.execute("""SELECT o.id,o.status,o.note,o.created_at,l.title,l.game,
+            buyer.username AS buyer,seller.username AS seller
+            FROM boost_orders o JOIN boost_listings l ON l.id=o.listing_id
+            JOIN users buyer ON buyer.id=o.buyer_id JOIN users seller ON seller.id=l.seller_id
+            WHERE o.buyer_id=? OR l.seller_id=? ORDER BY o.created_at DESC LIMIT 100""", (uid,uid)).fetchall()
+    return jsonify({"orders": [dict(row) for row in rows]})
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
