@@ -13,11 +13,11 @@
 <body class="arcade-page">
   <header class="site-header">
     <a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
-    <nav><a href="/">Home</a><a href="/#games">Roblox games</a><a href="/hub">Software Hub</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
+    <nav><a href="/">Home</a><a href="/#games">Roblox games</a><a href="/hub">Software Hub</a><a href="/os">CART3R OS</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
     <a class="header-cta" href="/">Back to home <span>↗</span></a>
   </header>
   <main class="arcade-main">
-    <div class="arcade-heading"><a class="hub-shortcut" href="/hub">⚡ OPEN GAMER SOFTWARE HUB <span>→</span></a><div class="eyebrow"><span class="pulse"></span> THE BUILT-IN ARCADE</div><h1>CHOOSE YOUR <em>GAME.</em></h1><p>Five mini-games. No downloads. Play right here.</p></div>
+    <div class="arcade-heading"><a class="hub-shortcut" href="/hub">⚡ OPEN GAMER SOFTWARE HUB <span>→</span></a><a class="hub-shortcut" href="/os">▦ LAUNCH CART3R OS <span>→</span></a><div class="eyebrow"><span class="pulse"></span> THE BUILT-IN ARCADE</div><h1>CHOOSE YOUR <em>GAME.</em></h1><p>Five mini-games. No downloads. Play right here.</p></div>
     <div class="arcade-layout">
       <aside class="arcade-menu" aria-label="Choose a game">
         <button class="arcade-choice active" data-game="snake"><span>🐍</span><b>Snake</b><small>Classic arcade</small></button>
