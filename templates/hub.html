@@ -15,7 +15,7 @@
 <body class="arcade-page hub-page">
   <header class="site-header">
     <a class="brand" href="/">INTERNET<span>ISGAMES12</span><i>.COM</i></a>
-    <nav><a href="/">Home</a><a href="/arcade">Arcade</a><a href="/os">CART3R OS</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
+    <nav><a href="/">Home</a><a href="/arcade">Arcade</a><a href="/os">CART3R OS</a><a href="/boost">CART3R BOOST</a>{% if session.get('username') %}<a href="/hub">{{ session.get('username')|e }}</a><form class="nav-logout" method="post" action="/logout"><button type="submit">Log out</button></form>{% else %}<a href="/account?next=/hub">Log in</a>{% endif %}</nav>
     <a class="header-cta" href="/arcade">Back to games <span>↗</span></a>
   </header>
   <main class="hub-main">
@@ -33,6 +33,9 @@
       <button class="hub-button" id="practiceXp">Claim practice XP</button>
     </section>
 
+
+    <section class="hub-extra-heading"><div class="eyebrow">GAMING SERVICES MARKETPLACE</div><h2>PLAYER <em>MARKETPLACE.</em></h2></section>
+    <section class="hub-grid"><article class="hub-card" style="grid-column:1/-1"><div class="tool-kicker">CART3R BOOST / PLAYER SERVICES</div><h2>⚡ CART3R BOOST</h2><p>Browse or list game coaching, level progression, and legitimate item-farming help for Fortnite, Minecraft, Roblox, Call of Duty, and Rocket League.</p><div class="tool-row"><a class="hub-button primary" href="/boost">Open CART3R BOOST ↗</a><span class="tool-feedback">Service requests only — payment processing is not enabled.</span></div></article></section>
 
     <section class="hub-extra-heading"><div class="eyebrow">BUILT-IN DESKTOP</div><h2>YOUR <em>SOFTWARE CENTER.</em></h2></section>
     <section class="hub-grid">
